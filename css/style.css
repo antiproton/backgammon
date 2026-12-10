@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             css/style.css
- * Version:           0.3.0
+ * Version:           0.4.0
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -458,4 +458,28 @@ button:disabled {
 }
 .scoreboard strong {
     font-size: 1.4em;
+}
+
+/* Verdopplungswürfel und Entscheidung des Gegners */
+.cube-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.cube-value {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 6px;
+    background: #eee0c8;
+    color: #30251b;
+    font-size: 24px;
+    border: 2px solid #b6a58e;
+}
+.cube-panel [hidden] {
+    display: none;
 }
