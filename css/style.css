@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             css/style.css
- * Version:           0.2.5
+ * Version:           0.3.0
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -442,4 +442,20 @@ button:disabled {
     border-radius: 50%;
     border: 1px solid #0006;
     box-shadow: inset 0 0 0 2px #8885, 0 1px 2px #0007;
+}
+
+/* Punktestand der regulären Partien */
+.scoreboard {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px 24px;
+    padding: 8px;
+    margin-bottom: 12px;
+    border: 1px solid #95633c;
+    border-radius: 8px;
+}
+.scoreboard strong {
+    font-size: 1.4em;
 }
