@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.2.3
+ * Version:           0.2.4
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -312,6 +312,28 @@ for(const p of [-1,1]){
         ev.preventDefault();if(player===p)play('off');
     });
 }
+// Testaufstellung zum Herauswürfeln für beide Farben.
+function testHome(color) {
+    reset();
+    opening = false;
+    player = color;
+    state.points.fill(0);
+
+    // Beide Farben behalten jeweils 15 Steine.
+    // Verteilung im Heimfeld: 3, 3, 3, 2, 2, 2.
+    const counts = [3, 3, 3, 2, 2, 2];
+    counts.forEach((count, i) => {
+        state.points[i + 1] = count;
+        state.points[24 - i] = -count;
+    });
+
+    rollButton.textContent = 'Würfeln';
+    render();
+    status.textContent = 'Testmodus: ' + name(player) + ' beginnt im Heimfeld – bitte würfeln.';
+}
+
+document.getElementById('test-white').addEventListener('click', () => testHome(1));
+document.getElementById('test-black').addEventListener('click', () => testHome(-1));
 document.getElementById('reset').addEventListener('click',reset);
 reset();
 
