@@ -180,7 +180,7 @@ function render(){
     highlight();
     rollButton.disabled=finished||remaining.length>0;
     undoButton.disabled = finished || !snapshots.length;
-    activePlayer.textContent = opening ? 'Eröffnungswurf' : name(player) + (finished ? ' gewinnt' : ' ist am Zug');
+    activePlayer.textContent = opening ? 'Spielbeginn' : name(player) + (finished ? ' gewinnt' : ' ist am Zug');
     const activeStone = document.getElementById('active-stone');
     activeStone.hidden = opening;
     activeStone.classList.toggle('white', player === 1);
