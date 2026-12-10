@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.4.2
+ * Version:           0.5.0
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -32,6 +32,10 @@ let testMode = false;
 let cubeValue = 1;
 let cubeOwner = 0;
 let doublePending = false;
+let matchLength = 5;
+let matchWinner = 0;
+let crawfordUsed = false;
+let crawfordGame = false;
 
 // Gewinnart anhand der Stellung des Verlierers bestimmen.
 function resultOf(s, winner) {
@@ -170,7 +174,7 @@ function highlight(){
 }
 // Verdopplung nur vor dem Würfeln und durch den berechtigten Spieler.
 function canDouble() {
-    return !opening && !finished && !doublePending && !remaining.length &&
+    return !opening && !finished && !doublePending && !remaining.length && !crawfordGame &&
         cubeValue < 64 && (cubeOwner === 0 || cubeOwner === player);
 }
 
@@ -180,7 +184,18 @@ function logEvent(message) {
     history.append(entry);
 }
 
+function renderMatch() {
+    const message = matchWinner ? name(matchWinner) + ' gewinnt das Match!' :
+        (crawfordGame ? 'Crawford-Partie – keine Verdopplung' : 'Match bis ' + matchLength + ' Punkte');
+    document.getElementById('match-status').textContent = message;
+    document.getElementById('reset').disabled = Boolean(matchWinner);
+    document.getElementById('test-white').disabled = Boolean(matchWinner);
+    document.getElementById('test-black').disabled = Boolean(matchWinner);
+    document.getElementById('match-length').disabled = Boolean(score[1] || score[-1] || (!opening && !testMode));
+}
+
 function renderCube() {
+    renderMatch();
     document.getElementById('cube-value').textContent = cubeValue;
     document.getElementById('cube-owner').textContent = 'Verdopplungswürfel: ' + (cubeOwner === 0 ? 'frei' : name(cubeOwner));
     document.getElementById('double-offer').disabled = !canDouble();
@@ -198,11 +213,14 @@ function finishGame(result) {
     const points = result.points * cubeValue;
     if (!testMode) {
         score[player] += points;
+        if (crawfordGame) crawfordUsed = true;
+        if (score[player] >= matchLength) matchWinner = player;
         renderScore();
     }
     render();
     status.textContent = name(player) + ' gewinnt: ' + result.label + ' (' + points + ' Punkte, Würfelwert ' + cubeValue + ')' + (testMode ? ' – Test, nicht gewertet.' : '.');
     logEvent(status.textContent);
+    if (matchWinner) logEvent(name(matchWinner) + ' gewinnt das Match!');
 }
 
 function render(){
@@ -354,6 +372,8 @@ undoButton.addEventListener('click', () => {
 });
 
 function reset(){
+    if (matchWinner) return;
+    crawfordGame = !crawfordUsed && (score[1] === matchLength - 1 || score[-1] === matchLength - 1);
     cubeValue = 1;
     cubeOwner = 0;
     doublePending = false;
@@ -387,8 +407,11 @@ for(const p of [-1,1]){
 }
 // Testaufstellung zum Herauswürfeln für beide Farben.
 function testHome(color) {
+    if (matchWinner) return;
+    if (!finished && !opening && !testMode && !window.confirm('Laufende Partie ohne Wertung abbrechen?')) return;
     reset();
     testMode = true;
+    crawfordGame = false;
     opening = false;
     player = color;
     state.points.fill(0);
@@ -409,10 +432,14 @@ function testHome(color) {
 document.getElementById('test-white').addEventListener('click', () => testHome(1));
 document.getElementById('test-black').addEventListener('click', () => testHome(-1));
 document.getElementById('reset-score').addEventListener('click', () => {
-    if (!window.confirm('Punktestand wirklich zurücksetzen?')) return;
+    if (!window.confirm('Neues Match beginnen? Der bisherige Punktestand geht verloren.')) return;
     score[1] = 0;
     score[-1] = 0;
+    matchWinner = 0;
+    crawfordUsed = false;
+    matchLength = Number(document.getElementById('match-length').value);
     renderScore();
+    reset();
 });
 // Angebot und Entscheidung des Gegners im lokalen Zweispielermodus.
 document.getElementById('double-offer').addEventListener('click', () => {
@@ -436,6 +463,13 @@ document.getElementById('double-decline').addEventListener('click', () => {
     logEvent(name(-player) + ' lehnt die Verdopplung ab.');
     finishGame({ label: 'Verdopplung abgelehnt', points: 1 });
 });
-document.getElementById('reset').addEventListener('click',reset);
+document.getElementById('match-length').addEventListener('change', () => {
+    matchLength = Number(document.getElementById('match-length').value);
+    renderMatch();
+});
+document.getElementById('reset').addEventListener('click', () => {
+    if (!finished && !opening && !testMode && !window.confirm('Laufende Partie ohne Wertung abbrechen?')) return;
+    reset();
+});
 reset();
 
