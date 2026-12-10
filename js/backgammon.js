@@ -1,4 +1,25 @@
-/* Backgammon 0.2.0 | Ersteller: ChatGPT / Dr. R. Urban */
+/**
+ * ============================================================
+ * Projekt:           Online-Backgammon
+ * Datei:             js/backgammon.js
+ * Version:           0.2.0
+ *
+ * Ersteller:         ChatGPT / Dr. R. Urban
+ * Erstellt am:       10.12.2026
+ * Letzte Änderung:   10.12.2026
+ * Copyright:         (c) 2026 Dr. R. Urban
+ * Lizenz:            MIT
+ *
+ * Beschreibung:
+ * Spielmechanik, Zugprüfung, Würfel und Benutzerinteraktion.
+ *
+ * Voraussetzungen:
+ * Moderner Webbrowser mit JavaScript
+ *
+ * Repository:
+ * https://github.com/antiproton/backgammon
+ * ============================================================
+ */
 'use strict';
 const initial={
     24:2,13:5,8:3,6:5,1:-2,12:-5,17:-3,19:-5
