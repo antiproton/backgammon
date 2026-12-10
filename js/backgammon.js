@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.3.0
+ * Version:           0.4.0
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -29,6 +29,9 @@ let state, player, remaining, selected, finished, faces;
 let opening, snapshots, turn;
 const score = { 1: 0, '-1': 0 };
 let testMode = false;
+let cubeValue = 1;
+let cubeOwner = 0;
+let doublePending = false;
 
 // Gewinnart anhand der Stellung des Verlierers bestimmen.
 function resultOf(s, winner) {
@@ -157,6 +160,43 @@ function highlight(){
         document.getElementById('off-' + p).classList.toggle('destination', p === player && ms.some(m => m.from === selected && m.to === 'off'));
     }
 }
+// Verdopplung nur vor dem Würfeln und durch den berechtigten Spieler.
+function canDouble() {
+    return !opening && !finished && !doublePending && !remaining.length &&
+        cubeValue < 64 && (cubeOwner === 0 || cubeOwner === player);
+}
+
+function logEvent(message) {
+    const entry = document.createElement('li');
+    entry.textContent = message;
+    history.append(entry);
+}
+
+function renderCube() {
+    document.getElementById('cube-value').textContent = cubeValue;
+    document.getElementById('cube-owner').textContent = 'Verdopplungswürfel: ' + (cubeOwner === 0 ? 'frei' : name(cubeOwner));
+    document.getElementById('double-offer').disabled = !canDouble();
+    document.getElementById('double-question').textContent = doublePending ? name(-player) + ': Verdopplung auf ' + (cubeValue * 2) + ' annehmen?' : '';
+    document.getElementById('double-accept').hidden = !doublePending;
+    document.getElementById('double-decline').hidden = !doublePending;
+}
+
+function finishGame(result) {
+    finished = true;
+    doublePending = false;
+    remaining = [];
+    selected = null;
+    diceBox.hidden = true;
+    const points = result.points * cubeValue;
+    if (!testMode) {
+        score[player] += points;
+        renderScore();
+    }
+    render();
+    status.textContent = name(player) + ' gewinnt: ' + result.label + ' (' + points + ' Punkte, Würfelwert ' + cubeValue + ')' + (testMode ? ' – Test, nicht gewertet.' : '.');
+    logEvent(status.textContent);
+}
+
 function render(){
     board.replaceChildren(diceBox);
     const bar=document.createElement('div');
@@ -204,7 +244,8 @@ function render(){
         e.classList.remove('destination');
     }
     highlight();
-    rollButton.disabled=finished||remaining.length>0;
+    rollButton.disabled = finished || doublePending || remaining.length > 0;
+    renderCube();
     undoButton.disabled = finished || !snapshots.length;
     activePlayer.textContent = opening ? 'Spielbeginn' : name(player) + (finished ? ' gewinnt' : ' ist am Zug');
     const activeStone = document.getElementById('active-stone');
@@ -249,19 +290,7 @@ function play(to){
     remaining=removeDie(remaining,m.d);
     selected=null;
     if(state.off[player]===15){
-        finished=true;
-        remaining=[];
-        diceBox.hidden=true;
-        render();
-        const result = resultOf(state, player);
-        if (!testMode) {
-            score[player] += result.points;
-            renderScore();
-        }
-        status.textContent = name(player) + ' gewinnt: ' + result.label + ' (' + result.points + ' Punkte)' + (testMode ? ' – Test, nicht gewertet.' : '.');
-        const resultEntry = document.createElement('li');
-        resultEntry.textContent = status.textContent;
-        history.append(resultEntry);
+        finishGame(resultOf(state, player));
         return;
     }
     if(!remaining.length||!legal().length){
@@ -282,7 +311,7 @@ function showDice(){
 }
 // Eröffnungswurf und reguläre Würfe.
 rollButton.addEventListener('click', () => {
-    if (finished || remaining.length) return;
+    if (finished || doublePending || remaining.length) return;
     faces = [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
     showDice();
     if (opening) {
@@ -317,6 +346,9 @@ undoButton.addEventListener('click', () => {
 });
 
 function reset(){
+    cubeValue = 1;
+    cubeOwner = 0;
+    doublePending = false;
     testMode = false;
     opening = true;
     snapshots = [];
@@ -373,6 +405,28 @@ document.getElementById('reset-score').addEventListener('click', () => {
     score[1] = 0;
     score[-1] = 0;
     renderScore();
+});
+// Angebot und Entscheidung des Gegners im lokalen Zweispielermodus.
+document.getElementById('double-offer').addEventListener('click', () => {
+    if (!canDouble()) return;
+    doublePending = true;
+    logEvent(name(player) + ' bietet Verdopplung auf ' + (cubeValue * 2) + ' an.');
+    render();
+    status.textContent = name(-player) + ' muss über die Verdopplung entscheiden.';
+});
+document.getElementById('double-accept').addEventListener('click', () => {
+    if (!doublePending || finished) return;
+    cubeValue *= 2;
+    cubeOwner = -player;
+    doublePending = false;
+    logEvent(name(cubeOwner) + ' nimmt an. Würfelwert: ' + cubeValue + '.');
+    render();
+    status.textContent = name(player) + ' ist am Zug – bitte würfeln.';
+});
+document.getElementById('double-decline').addEventListener('click', () => {
+    if (!doublePending || finished) return;
+    logEvent(name(-player) + ' lehnt die Verdopplung ab.');
+    finishGame({ label: 'Verdopplung abgelehnt', points: 1 });
 });
 document.getElementById('reset').addEventListener('click',reset);
 reset();
