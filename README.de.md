@@ -2,7 +2,7 @@
 
 [English](README.md) | Deutsch
 
-**Version:** 0.3.0 (lokales Spiel)  
+**Version:** 0.4.0 (lokales Spiel)  
 **Ersteller:** ChatGPT / Dr. R. Urban
 
 Ein webbasiertes Backgammon-Projekt mit PHP, JavaScript und CSS. Die Entwicklung erfolgt schrittweise, zunächst lokal unter XAMPP, später mit Online-Mehrspielermodus.
@@ -17,7 +17,7 @@ Ein webbasiertes Backgammon-Projekt mit PHP, JavaScript und CSS. Die Entwicklung
 2. Apache über XAMPP starten.
 3. Im Browser `http://localhost/backgammon/` aufrufen.
 
-Für Version 0.3.0 wird **keine Datenbank** benötigt.
+Für Version 0.4.0 wird **keine Datenbank** benötigt.
 
 ## Bereits enthalten
 - Brett mit 24 Points und regulärer Startaufstellung (je 15 Steine pro Farbe)
@@ -36,7 +36,7 @@ Spielerverwaltung, Computerspieler, Datenbankanbindung, Online-Partien und Verdo
 ## Entwicklungsplan
 1. **0.1.x:** Spielfeld und Würfel
 2. **0.2.x:** Interaktive Züge und Regelprüfung
-3. **0.3.0:** Spielzustand und Partieverlauf
+3. **0.4.0:** Spielzustand und Partieverlauf
 4. **Später:** Benutzer, Mehrspielerbetrieb und Computergegner
 
 ## Sicherheit
@@ -51,3 +51,6 @@ Herausgewürfelte Steine werden im linken Ablagekasten nach Farbe getrennt grafi
 
 ## Punktewertung
 Einfacher Sieg: 1 Punkt, Gammon: 2 Punkte, Backgammon: 3 Punkte. Der Punktestand bleibt bei Neuaufstellung innerhalb der aktuellen Seite erhalten. Testpartien zeigen die Gewinnart, verändern den Punktestand aber nicht. Neuladen der Seite setzt die Punkte zurück.
+
+## Verdopplungswürfel
+Vor dem Würfeln kann der berechtigte Spieler bis 64 verdoppeln. Bei Annahme geht der Würfelbesitz an den Gegner; bei Ablehnung gewinnt der Anbieter den bisherigen Würfelwert. Reguläre Gewinnpunkte werden mit dem Würfelwert multipliziert. Testpartien bleiben ungewertet.
