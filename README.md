@@ -1,6 +1,6 @@
 # Online-Backgammon
 
-**Version:** 0.1.2 (grafischer Prototyp)  
+**Version:** 0.1.3 (grafischer Prototyp)  
 **Ersteller:** ChatGPT / Dr. R. Urban
 
 Ein webbasiertes Backgammon-Projekt mit PHP, JavaScript und CSS. Die Entwicklung erfolgt schrittweise, zunächst lokal unter XAMPP, später mit Online-Mehrspielermodus.
@@ -15,12 +15,12 @@ Ein webbasiertes Backgammon-Projekt mit PHP, JavaScript und CSS. Die Entwicklung
 2. Apache über XAMPP starten.
 3. Im Browser `http://localhost/backgammon/` aufrufen.
 
-Für Version 0.1.2 wird **keine Datenbank** benötigt.
+Für Version 0.1.3 wird **keine Datenbank** benötigt.
 
 ## Bereits enthalten
 - Brett mit 24 Points und regulärer Startaufstellung (je 15 Steine pro Farbe)
 - Holzoptik und einfache responsive Darstellung
-- Zwei Würfel im Spielfeld, Pasch-Anzeige
+- Zwei Würfel mit grafischen Würfelaugen im Spielfeld, Pasch-Anzeige
 - Point-Nummern am äußeren Brettrand
 - Startaufstellung zurücksetzen
 
@@ -28,7 +28,7 @@ Für Version 0.1.2 wird **keine Datenbank** benötigt.
 Spielzüge, Regelprüfung, Spielerverwaltung, Computerspieler, Datenbankanbindung, Online-Partien und Verdopplungswürfel. Die Schaltfläche „Würfeln“ dient in dieser Version nur der Demonstration.
 
 ## Entwicklungsplan
-1. **0.1.2:** Spielfeld und Würfel
+1. **0.1.3:** Spielfeld und Würfel
 2. **0.2.0:** Interaktive Züge und Regelprüfung
 3. **0.3.0:** Spielzustand und Partieverlauf
 4. **Später:** Benutzer, Mehrspielerbetrieb und Computergegner
