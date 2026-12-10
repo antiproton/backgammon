@@ -1,11 +1,11 @@
-/* Backgammon 0.1.1 | Ersteller: ChatGPT / Dr. R. Urban */
+/* Backgammon 0.1.2 | Ersteller: ChatGPT / Dr. R. Urban */
 'use strict';
 const initial = {24: ['white',2],13:['white',5],8:['white',3],6:['white',5],1:['black',2],12:['black',5],17:['black',3],19:['black',5]};
 const board = document.getElementById('board');
 const dice = document.querySelectorAll('.die');
 const status = document.getElementById('status');
 function renderBoard(){
- board.replaceChildren();
+ board.replaceChildren(document.getElementById('dice'));
  const bar=document.createElement('div');bar.className='bar';board.append(bar);
  for(let row=0;row<2;row++){
   for(let i=0;i<12;i++){
