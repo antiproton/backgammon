@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             css/style.css
- * Version:           0.2.2
+ * Version:           0.2.3
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -388,4 +388,26 @@ button:disabled {
     font-size: inherit;
     overflow-wrap: anywhere;
     margin: 0;
+}
+
+/* Beide Ablagehälften sind vollständig als Zielfläche nutzbar. */
+.tray {
+    justify-content: stretch;
+}
+.off-zone {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 0;
+}
+.off-zone + .off-zone {
+    border-top: 1px solid #95633c;
+}
+.tray .off-zone.destination {
+    background: #527b38;
+    outline: 3px solid #a6e38c;
+    outline-offset: -3px;
 }
