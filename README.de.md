@@ -2,7 +2,7 @@
 
 [English](README.md) | Deutsch
 
-**Version:** 0.2.3 (lokales Spiel)  
+**Version:** 0.2.4 (lokales Spiel)  
 **Ersteller:** ChatGPT / Dr. R. Urban
 
 Ein webbasiertes Backgammon-Projekt mit PHP, JavaScript und CSS. Die Entwicklung erfolgt schrittweise, zunächst lokal unter XAMPP, später mit Online-Mehrspielermodus.
@@ -17,7 +17,7 @@ Ein webbasiertes Backgammon-Projekt mit PHP, JavaScript und CSS. Die Entwicklung
 2. Apache über XAMPP starten.
 3. Im Browser `http://localhost/backgammon/` aufrufen.
 
-Für Version 0.2.3 wird **keine Datenbank** benötigt.
+Für Version 0.2.4 wird **keine Datenbank** benötigt.
 
 ## Bereits enthalten
 - Brett mit 24 Points und regulärer Startaufstellung (je 15 Steine pro Farbe)
@@ -43,3 +43,6 @@ Spielerverwaltung, Computerspieler, Datenbankanbindung, Online-Partien und Verdo
 Dies ist noch kein vollständiges Online-Spiel. Vor einer öffentlichen Bereitstellung sind serverseitige Zugvalidierung, Authentifizierung und weitere Sicherheitstests erforderlich.
 
 Herauswürfeln: einen zulässigen Stein auswählen und die grün markierte Ablagehälfte anklicken oder den Stein dorthin ziehen.
+
+## Lokaler Testmodus
+Die Testschaltflächen stellen alle 15 Steine jeder Farbe in ihr jeweiliges Heimfeld. Die ausgewählte Farbe beginnt. Neu aufstellen stellt die reguläre Startposition wieder her.
