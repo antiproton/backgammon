@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             index.php
- * Version:           0.2.3
+ * Version:           0.2.4
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -29,15 +29,15 @@ declare(strict_types=1);
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Online-Backgammon</title>
-        <link rel="stylesheet" href="css/style.css?v=0.2.3">
-        <script src="js/backgammon.js?v=0.2.3" defer>
+        <link rel="stylesheet" href="css/style.css?v=0.2.4">
+        <script src="js/backgammon.js?v=0.2.4" defer>
         </script>
     </head>
     <body>
         <main>
             <header>
                 <h1>Backgammon</h1>
-                <p>Version 0.2.3 · Lokales Spiel</p>
+                <p>Version 0.2.4 · Lokales Spiel</p>
             </header>
             <div class="game">
                 <aside class="tray">
@@ -67,6 +67,11 @@ declare(strict_types=1);
                 <button id="undo" disabled>Rückgängig</button>
                 <button id="reset">Neu aufstellen</button>
                 <p id="status" aria-live="polite">Bitte Eröffnungswurf durchführen.</p>
+            </section>
+            <section class="test-controls" aria-label="Testmodus">
+                <strong>Testmodus</strong>
+                <button id="test-white">Test: Weiß im Heimfeld</button>
+                <button id="test-black">Test: Schwarz im Heimfeld</button>
             </section>
             <section class="history">
                 <h2>Spielzugprotokoll</h2>
