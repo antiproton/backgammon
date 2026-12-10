@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.2.5
+ * Version:           0.3.0
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -27,6 +27,22 @@ const initial={
 const board=document.getElementById('board'), diceBox=document.getElementById('dice'), dice=document.querySelectorAll('.die'), status=document.getElementById('status'), rollButton=document.getElementById('roll');
 let state, player, remaining, selected, finished, faces;
 let opening, snapshots, turn;
+const score = { 1: 0, '-1': 0 };
+let testMode = false;
+
+// Gewinnart anhand der Stellung des Verlierers bestimmen.
+function resultOf(s, winner) {
+    const loser = -winner;
+    if (s.off[loser] > 0) return { label: 'Einfacher Sieg', points: 1 };
+    const inWinnerHome = s.points.some((v, i) => v * loser > 0 && (winner === 1 ? i >= 1 && i <= 6 : i >= 19 && i <= 24));
+    if (s.bar[loser] > 0 || inWinnerHome) return { label: 'Backgammon', points: 3 };
+    return { label: 'Gammon', points: 2 };
+}
+
+function renderScore() {
+    document.getElementById('score-white').textContent = score[1];
+    document.getElementById('score-black').textContent = score[-1];
+}
 const undoButton = document.getElementById('undo');
 const history = document.getElementById('history');
 const activePlayer = document.getElementById('active-player');
@@ -237,7 +253,15 @@ function play(to){
         remaining=[];
         diceBox.hidden=true;
         render();
-        status.textContent=name(player)+' gewinnt!';
+        const result = resultOf(state, player);
+        if (!testMode) {
+            score[player] += result.points;
+            renderScore();
+        }
+        status.textContent = name(player) + ' gewinnt: ' + result.label + ' (' + result.points + ' Punkte)' + (testMode ? ' – Test, nicht gewertet.' : '.');
+        const resultEntry = document.createElement('li');
+        resultEntry.textContent = status.textContent;
+        history.append(resultEntry);
         return;
     }
     if(!remaining.length||!legal().length){
@@ -293,6 +317,7 @@ undoButton.addEventListener('click', () => {
 });
 
 function reset(){
+    testMode = false;
     opening = true;
     snapshots = [];
     turn = 1;
@@ -323,6 +348,7 @@ for(const p of [-1,1]){
 // Testaufstellung zum Herauswürfeln für beide Farben.
 function testHome(color) {
     reset();
+    testMode = true;
     opening = false;
     player = color;
     state.points.fill(0);
@@ -342,6 +368,12 @@ function testHome(color) {
 
 document.getElementById('test-white').addEventListener('click', () => testHome(1));
 document.getElementById('test-black').addEventListener('click', () => testHome(-1));
+document.getElementById('reset-score').addEventListener('click', () => {
+    if (!window.confirm('Punktestand wirklich zurücksetzen?')) return;
+    score[1] = 0;
+    score[-1] = 0;
+    renderScore();
+});
 document.getElementById('reset').addEventListener('click',reset);
 reset();
 
