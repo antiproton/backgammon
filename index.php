@@ -1,5 +1,26 @@
 <?php
-/** Backgammon 0.2.0 | Ersteller: ChatGPT / Dr. R. Urban */
+/**
+ * ============================================================
+ * Projekt:           Online-Backgammon
+ * Datei:             index.php
+ * Version:           0.2.0
+ *
+ * Ersteller:         ChatGPT / Dr. R. Urban
+ * Erstellt am:       10.12.2026
+ * Letzte Änderung:   10.12.2026
+ * Copyright:         (c) 2026 Dr. R. Urban
+ * Lizenz:            MIT
+ *
+ * Beschreibung:
+ * Hauptseite des Online-Backgammon-Spiels.
+ *
+ * Voraussetzungen:
+ * PHP >= 8.0
+ *
+ * Repository:
+ * https://github.com/antiproton/backgammon
+ * ============================================================
+ */
 declare(strict_types=1);
 ?>
 <!DOCTYPE html>
