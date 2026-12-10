@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.2.4
+ * Version:           0.2.5
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -177,6 +177,14 @@ function render(){
     for(const p of [-1,1]){
         const e=document.getElementById('off-'+p);
         e.querySelector('.off-count').textContent = state.off[p] + ' / 15';
+        // Herausgewürfelte Steine in der Ablage darstellen.
+        const stack = e.querySelector('.off-stones');
+        stack.replaceChildren();
+        for (let i = 0; i < state.off[p]; i++) {
+            const checker = document.createElement('span');
+            checker.className = 'off-checker ' + (p === 1 ? 'white' : 'black');
+            stack.append(checker);
+        }
         e.classList.remove('destination');
     }
     highlight();
