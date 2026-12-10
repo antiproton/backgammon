@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.2.2
+ * Version:           0.2.3
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -137,7 +137,9 @@ function highlight(){
     board.querySelectorAll('[data-point]').forEach(e=>{
         const n=e.dataset.point==='bar'?'bar':Number(e.dataset.point);e.classList.toggle('selected',n===selected);e.classList.toggle('available',ms.some(m=>m.from===n));e.classList.toggle('destination',ms.some(m=>m.from===selected&&m.to===n));
     });
-    document.getElementById('off-'+player).classList.toggle('destination',ms.some(m=>m.from===selected&&m.to==='off'));
+    for (const p of [-1, 1]) {
+        document.getElementById('off-' + p).classList.toggle('destination', p === player && ms.some(m => m.from === selected && m.to === 'off'));
+    }
 }
 function render(){
     board.replaceChildren(diceBox);
@@ -174,7 +176,7 @@ function render(){
     }
     for(const p of [-1,1]){
         const e=document.getElementById('off-'+p);
-        e.textContent=state.off[p]+' / 15';
+        e.querySelector('.off-count').textContent = state.off[p] + ' / 15';
         e.classList.remove('destination');
     }
     highlight();
@@ -217,7 +219,7 @@ function play(to){
     if(!m)return;
     snapshots.push({ state, remaining: remaining.slice() });
     const entry = document.createElement('li');
-    entry.textContent = 'Zug ' + turn + ' · ' + name(player) + ' · ' + m.d + ' Augen · ' + m.from + ' → ' + m.to;
+    entry.textContent = 'Zug ' + turn + ' · ' + name(player) + ' · ' + m.d + ' Augen · ' + m.from + ' → ' + (m.to === 'off' ? 'Ablage' : m.to);
     history.append(entry);
     state=apply(state,player,m);
     remaining=removeDie(remaining,m.d);
