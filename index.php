@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             index.php
- * Version:           0.2.0
+ * Version:           0.2.1
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -29,15 +29,15 @@ declare(strict_types=1);
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Online-Backgammon</title>
-        <link rel="stylesheet" href="css/style.css?v=0.2.0">
-        <script src="js/backgammon.js?v=0.2.0" defer>
+        <link rel="stylesheet" href="css/style.css?v=0.2.1">
+        <script src="js/backgammon.js?v=0.2.1" defer>
         </script>
     </head>
     <body>
         <main>
             <header>
                 <h1>Backgammon</h1>
-                <p>Version 0.2.0 · Lokales Spiel</p>
+                <p>Version 0.2.1 · Lokales Spiel</p>
             </header>
             <div class="game">
                 <aside class="tray">
@@ -54,9 +54,15 @@ declare(strict_types=1);
                 </div>
             </div>
             <section class="controls">
+                <p id="active-player" aria-live="polite">Eröffnungswurf</p>
                 <button id="roll">Würfeln</button>
+                <button id="undo" disabled>Rückgängig</button>
                 <button id="reset">Neu aufstellen</button>
-                <p id="status" aria-live="polite">Weiß beginnt – bitte würfeln.</p>
+                <p id="status" aria-live="polite">Bitte Eröffnungswurf durchführen.</p>
+            </section>
+            <section class="history">
+                <h2>Spielzugprotokoll</h2>
+                <ol id="history"></ol>
             </section>
             <footer>Ersteller: ChatGPT / Dr. R. Urban</footer>
         </main>
