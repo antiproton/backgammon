@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.2.1
+ * Version:           0.2.2
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -181,6 +181,10 @@ function render(){
     rollButton.disabled=finished||remaining.length>0;
     undoButton.disabled = finished || !snapshots.length;
     activePlayer.textContent = opening ? 'Eröffnungswurf' : name(player) + (finished ? ' gewinnt' : ' ist am Zug');
+    const activeStone = document.getElementById('active-stone');
+    activeStone.hidden = opening;
+    activeStone.classList.toggle('white', player === 1);
+    activeStone.classList.toggle('black', player === -1);
     diceBox.classList.toggle('left', !opening && player === -1);
     diceBox.classList.toggle('opening', opening);
     dice.forEach((die, i) => {
