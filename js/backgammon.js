@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.4.1
+ * Version:           0.4.2
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -132,15 +132,6 @@ function stone(p,from,enabled){
     const e=document.createElement('div');
     e.className='stone '+(p===1?'white':'black');
     if(enabled){
-        // Doppelklick: nur regelkonformes Herauswürfeln.
-        e.addEventListener('dblclick', ev => {
-            ev.preventDefault();
-            ev.stopPropagation();
-            if (finished || doublePending || p !== player) return;
-            if (!legal().some(m => m.from === from && m.to === 'off')) return;
-            selected = from;
-            play('off');
-        });
         e.draggable=true;
         e.addEventListener('dragstart',ev=>{
             selected=from;ev.dataTransfer.setData('text/plain',String(from));ev.dataTransfer.effectAllowed='move';highlight();
@@ -152,7 +143,15 @@ function stone(p,from,enabled){
     return e;
 }
 function target(e,to){
-    e.addEventListener('click',()=>choose(to));
+    e.addEventListener('click', ev => {
+        // Zweiter Klick auf dasselbe Feld: Herauswürfeln statt Auswahl.
+        if (ev.detail >= 2 && selected === to &&
+            legal().some(m => m.from === to && m.to === 'off')) {
+            play('off');
+            return;
+        }
+        choose(to);
+    });
     e.addEventListener('dragover',ev=>{
         if(legal().some(m=>m.from===selected&&m.to===to))ev.preventDefault();
     });
