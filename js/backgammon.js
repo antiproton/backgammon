@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.2.0
+ * Version:           0.2.1
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -26,6 +26,10 @@ const initial={
 };
 const board=document.getElementById('board'), diceBox=document.getElementById('dice'), dice=document.querySelectorAll('.die'), status=document.getElementById('status'), rollButton=document.getElementById('roll');
 let state, player, remaining, selected, finished, faces;
+let opening, snapshots, turn;
+const undoButton = document.getElementById('undo');
+const history = document.getElementById('history');
+const activePlayer = document.getElementById('active-player');
 const name=p=>p===1?'Weiß':'Schwarz';
 function fresh(){
     return {
@@ -175,6 +179,14 @@ function render(){
     }
     highlight();
     rollButton.disabled=finished||remaining.length>0;
+    undoButton.disabled = finished || !snapshots.length;
+    activePlayer.textContent = opening ? 'Eröffnungswurf' : name(player) + (finished ? ' gewinnt' : ' ist am Zug');
+    diceBox.classList.toggle('left', !opening && player === -1);
+    diceBox.classList.toggle('opening', opening);
+    dice.forEach((die, i) => {
+        const used = faces && faces[0] === faces[1] ? remaining.length <= (i === 0 ? 2 : 0) : faces && !remaining.includes(faces[i]);
+        die.classList.toggle('used', !opening && Boolean(used));
+    });
 }
 function choose(n){
     if(finished||!remaining.length)return;
@@ -185,7 +197,10 @@ function choose(n){
     selected=legal().some(m=>m.from===n)?n:null;
     highlight();
 }
+// Spielerwechsel: Rücknahme des vorherigen Zuges ist danach gesperrt.
 function next(message){
+    snapshots = [];
+    turn++;
     remaining=[];
     selected=null;
     player=-player;
@@ -196,6 +211,10 @@ function next(message){
 function play(to){
     const m=legal().find(m=>m.from===selected&&m.to===to);
     if(!m)return;
+    snapshots.push({ state, remaining: remaining.slice() });
+    const entry = document.createElement('li');
+    entry.textContent = 'Zug ' + turn + ' · ' + name(player) + ' · ' + m.d + ' Augen · ' + m.from + ' → ' + m.to;
+    history.append(entry);
     state=apply(state,player,m);
     remaining=removeDie(remaining,m.d);
     selected=null;
@@ -223,13 +242,49 @@ function showDice(){
         e.setAttribute('aria-label',String(faces[i]));
     });
 }
-rollButton.addEventListener('click',()=>{
-    if(finished||remaining.length)return;faces=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];remaining=faces[0]===faces[1]?Array(4).fill(faces[0]):faces.slice();showDice();if(!legal().length){
-        next(name(player)+' kann mit '+faces.join(' und ')+' nicht ziehen.');return;
+// Eröffnungswurf und reguläre Würfe.
+rollButton.addEventListener('click', () => {
+    if (finished || remaining.length) return;
+    faces = [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
+    showDice();
+    if (opening) {
+        if (faces[0] === faces[1]) {
+            render();
+            status.textContent = 'Eröffnungswurf: Gleichstand (' + faces[0] + '). Bitte erneut würfeln.';
+            return;
+        }
+        player = faces[0] > faces[1] ? 1 : -1;
+        opening = false;
+        rollButton.textContent = 'Würfeln';
     }
-    render();status.textContent=name(player)+' – verbleibende Augen: '+remaining.join(', ');
+    remaining = faces[0] === faces[1] ? Array(4).fill(faces[0]) : faces.slice();
+    if (!legal().length) {
+        next(name(player) + ' kann mit ' + faces.join(' und ') + ' nicht ziehen.');
+        return;
+    }
+    render();
+    status.textContent = name(player) + ' – verbleibende Augen: ' + remaining.join(', ');
 });
+
+// Einzelzug innerhalb des laufenden Spielzuges zurücknehmen.
+undoButton.addEventListener('click', () => {
+    if (!snapshots.length || finished) return;
+    const previous = snapshots.pop();
+    state = previous.state;
+    remaining = previous.remaining;
+    selected = null;
+    history.lastElementChild?.remove();
+    render();
+    status.textContent = name(player) + ' – verbleibende Augen: ' + remaining.join(', ');
+});
+
 function reset(){
+    opening = true;
+    snapshots = [];
+    turn = 1;
+    faces = null;
+    history.replaceChildren();
+    rollButton.textContent = 'Eröffnungswurf';
     state=fresh();
     player=1;
     remaining=[];
@@ -237,7 +292,7 @@ function reset(){
     finished=false;
     diceBox.hidden=true;
     render();
-    status.textContent='Weiß beginnt – bitte würfeln.';
+    status.textContent='Bitte Eröffnungswurf durchführen (erster Würfel Weiß, zweiter Schwarz).';
 }
 for(const p of [-1,1]){
     const e=document.getElementById('off-'+p);
