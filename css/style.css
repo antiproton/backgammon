@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             css/style.css
- * Version:           0.2.0
+ * Version:           0.2.1
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -332,3 +332,30 @@ button:disabled {
     cursor:default;
 }
 
+
+/* Aktiver Spieler, Würfelverbrauch und Spielzugprotokoll */
+#dice.left {
+    left: 25%;
+}
+#dice.opening {
+    left: 50%;
+    gap: 12cqw;
+    flex-direction: row-reverse;
+}
+.die.used {
+    opacity: 0.35;
+    filter: grayscale(1);
+}
+#active-player {
+    font-weight: bold;
+    font-size: 20px;
+}
+.history {
+    border-top: 1px solid #95633c;
+    padding: 12px 0;
+}
+#history {
+    max-height: 180px;
+    overflow-y: auto;
+    line-height: 1.7;
+}
