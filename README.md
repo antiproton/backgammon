@@ -2,7 +2,7 @@
 
 English | [Deutsch](README.de.md)
 
-**Version:** 0.3.0 (local game)  
+**Version:** 0.4.0 (local game)  
 **Creators:** ChatGPT / Dr. R. Urban
 
 A web-based backgammon project built with PHP, JavaScript and CSS. Development proceeds in stages, initially running locally under XAMPP, with online multiplayer planned for a later stage.
@@ -17,7 +17,7 @@ A web-based backgammon project built with PHP, JavaScript and CSS. Development p
 2. Start Apache using XAMPP.
 3. Open `http://localhost/backgammon/` in your browser.
 
-Version 0.3.0 requires **no database**.
+Version 0.4.0 requires **no database**.
 
 ## Current features
 - Board with 24 points and standard starting position (15 checkers per color)
@@ -34,7 +34,7 @@ Player management, computer opponents, database integration, online matches and 
 ## Development roadmap
 1. **0.1.x:** Board and dice
 2. **0.2.x:** Interactive moves and rule validation
-3. **0.3.0:** Game state and match history
+3. **0.4.0:** Game state and match history
 4. **Later:** User accounts, multiplayer and computer opponents
 
 ## Security
@@ -53,3 +53,6 @@ Borne-off checkers are displayed graphically in the left tray, separately for ea
 
 ## Scoring
 Normal wins score 1, gammons 2, and backgammons 3. Scores persist across new games within the current page session. Test games show the result but do not change the score. Reloading the page resets scores.
+
+## Doubling cube
+Before rolling, the eligible player may offer a double up to 64. Acceptance transfers cube ownership to the opponent; refusal awards the offerer the current cube value. Normal wins are multiplied by the cube value. Test games remain unscored.
