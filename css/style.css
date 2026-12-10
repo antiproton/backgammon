@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             css/style.css
- * Version:           0.4.2
+ * Version:           0.5.0
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -482,4 +482,15 @@ button:disabled {
 }
 .cube-panel [hidden] {
     display: none;
+}
+
+/* Matchziel und Crawford-Hinweis */
+#match-status {
+    flex-basis: 100%;
+    text-align: center;
+    font-weight: bold;
+}
+#match-length {
+    padding: 6px;
+    border-radius: 4px;
 }
