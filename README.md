@@ -2,7 +2,7 @@
 
 English | [Deutsch](README.de.md)
 
-**Version:** 0.2.1 (local game)  
+**Version:** 0.2.2 (local game)  
 **Creators:** ChatGPT / Dr. R. Urban
 
 A web-based backgammon project built with PHP, JavaScript and CSS. Development proceeds in stages, initially running locally under XAMPP, with online multiplayer planned for a later stage.
@@ -17,7 +17,7 @@ A web-based backgammon project built with PHP, JavaScript and CSS. Development p
 2. Start Apache using XAMPP.
 3. Open `http://localhost/backgammon/` in your browser.
 
-Version 0.2.1 requires **no database**.
+Version 0.2.2 requires **no database**.
 
 ## Current features
 - Board with 24 points and standard starting position (15 checkers per color)
@@ -26,7 +26,7 @@ Version 0.2.1 requires **no database**.
 - Point numbers along the outer edges of the board
 - Reset to the starting position; dice appear only after rolling
 - Click-to-move and drag-and-drop, move validation, doubles, hitting, re-entering from the bar, bearing off and automatic turn switching
-- Opening roll, active player indicator, used dice indicator, move history and undo before the turn switches
+- Opening roll, active player indicator in the right-hand panel, used dice indicator, move history and undo before the turn switches
 
 ## Not yet implemented
 Player management, computer opponents, database integration, online matches and the doubling cube. Two players share the same device. The opening roll determines who starts.
