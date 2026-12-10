@@ -2,7 +2,7 @@
 
 [English](README.md) | Deutsch
 
-**Version:** 0.4.2 (lokales Spiel)  
+**Version:** 0.5.0 (lokales Spiel)  
 **Ersteller:** ChatGPT / Dr. R. Urban
 
 Ein webbasiertes Backgammon-Projekt mit PHP, JavaScript und CSS. Die Entwicklung erfolgt schrittweise, zunächst lokal unter XAMPP, später mit Online-Mehrspielermodus.
@@ -17,7 +17,7 @@ Ein webbasiertes Backgammon-Projekt mit PHP, JavaScript und CSS. Die Entwicklung
 2. Apache über XAMPP starten.
 3. Im Browser `http://localhost/backgammon/` aufrufen.
 
-Für Version 0.4.2 wird **keine Datenbank** benötigt.
+Für Version 0.5.0 wird **keine Datenbank** benötigt.
 
 ## Bereits enthalten
 - Brett mit 24 Points und regulärer Startaufstellung (je 15 Steine pro Farbe)
@@ -36,7 +36,7 @@ Spielerverwaltung, Computerspieler, Datenbankanbindung, Online-Partien und Verdo
 ## Entwicklungsplan
 1. **0.1.x:** Spielfeld und Würfel
 2. **0.2.x:** Interaktive Züge und Regelprüfung
-3. **0.4.2:** Spielzustand und Partieverlauf
+3. **0.5.0:** Spielzustand und Partieverlauf
 4. **Später:** Benutzer, Mehrspielerbetrieb und Computergegner
 
 ## Sicherheit
@@ -58,3 +58,6 @@ Vor dem Würfeln kann der berechtigte Spieler bis 64 verdoppeln. Bei Annahme geh
 Ein zulässiger Stein kann durch Doppelklick direkt herausgewürfelt werden. Alle Zug- und Würfelregeln bleiben gültig.
 
 Die Doppelklick-Erkennung erfolgt auf Feldebene, auch bei gestapelten Steinen.
+
+## Matchsystem
+Matchziel 3, 5, 7, 9, 11 oder 15 Punkte (Standard 5). Neue Partien behalten den Punktestand. In der ersten Partie nach Erreichen eines Punktes unter dem Matchziel ist die Verdopplung gesperrt (Crawford-Regel), danach wieder erlaubt. Das Erreichen des Ziels beendet das Match. Neues Match setzt es zurück. Testpartien zählen nicht.
