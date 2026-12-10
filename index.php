@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             index.php
- * Version:           0.4.2
+ * Version:           0.5.0
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -29,20 +29,30 @@ declare(strict_types=1);
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Online-Backgammon</title>
-        <link rel="stylesheet" href="css/style.css?v=0.4.2">
-        <script src="js/backgammon.js?v=0.4.2" defer>
+        <link rel="stylesheet" href="css/style.css?v=0.5.0">
+        <script src="js/backgammon.js?v=0.5.0" defer>
         </script>
     </head>
     <body>
         <main>
             <header>
                 <h1>Backgammon</h1>
-                <p>Version 0.4.2 · Lokales Spiel</p>
+                <p>Version 0.5.0 · Lokales Spiel</p>
             </header>
             <section class="scoreboard" aria-label="Punktestand">
                 <span>Weiß: <strong id="score-white">0</strong></span>
                 <span>Schwarz: <strong id="score-black">0</strong></span>
-                <button id="reset-score">Punktestand zurücksetzen</button>
+                <label for="match-length">Matchziel:</label>
+                <select id="match-length">
+                    <option>3</option>
+                    <option selected>5</option>
+                    <option>7</option>
+                    <option>9</option>
+                    <option>11</option>
+                    <option>15</option>
+                </select>
+                <button id="reset-score">Neues Match</button>
+                <span id="match-status" aria-live="polite"></span>
             </section>
             <section class="cube-panel" aria-label="Verdopplungswürfel">
                 <strong id="cube-value" class="cube-value">1</strong>
@@ -80,7 +90,7 @@ declare(strict_types=1);
             <section class="controls">
                 <button id="roll">Würfeln</button>
                 <button id="undo" disabled>Rückgängig</button>
-                <button id="reset">Neu aufstellen</button>
+                <button id="reset">Neue Partie</button>
                 <p id="status" aria-live="polite">Bitte Eröffnungswurf durchführen.</p>
             </section>
             <section class="test-controls" aria-label="Testmodus">
