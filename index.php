@@ -55,7 +55,7 @@ declare(strict_types=1);
                 <aside class="turn-panel">
                     <span>Am Zug</span>
                     <div id="active-stone" class="turn-stone" hidden></div>
-                    <p id="active-player" aria-live="polite">Eröffnungswurf</p>
+                    <p id="active-player" aria-live="polite">Spielbeginn</p>
                 </aside>
             </div>
             <section class="controls">
