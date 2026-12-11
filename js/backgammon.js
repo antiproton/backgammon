@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.5.2
+ * Version:           0.5.3
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -281,6 +281,17 @@ function render(){
     }
     highlight();
     rollButton.disabled = finished || doublePending || remaining.length > 0;
+    diceBox.hidden = finished;
+    diceBox.classList.toggle('rollable', !rollButton.disabled);
+    diceBox.setAttribute('aria-disabled', String(rollButton.disabled));
+    diceBox.tabIndex = rollButton.disabled ? -1 : 0;
+    if (!rollButton.disabled) {
+        dice.forEach(die => {
+            die.replaceChildren();
+            die.textContent = '–';
+            die.setAttribute('aria-label', 'Würfel bereit');
+        });
+    }
     renderCube();
     undoButton.disabled = finished || !snapshots.length;
     activePlayer.textContent = opening ? 'Spielbeginn' : name(player) + (finished ? ' gewinnt' : ' ist am Zug');
@@ -292,7 +303,7 @@ function render(){
     diceBox.classList.toggle('opening', opening);
     dice.forEach((die, i) => {
         const used = faces && faces[0] === faces[1] ? remaining.length <= (i === 0 ? 2 : 0) : faces && !remaining.includes(faces[i]);
-        die.classList.toggle('used', !opening && Boolean(used));
+        die.classList.toggle('used', !rollButton.disabled && !opening && Boolean(used) && remaining.length > 0 || rollButton.disabled && !opening && Boolean(used));
     });
 }
 function choose(n){
@@ -344,6 +355,17 @@ function showDice(){
     });
 }
 // Eröffnungswurf und reguläre Würfe.
+diceBox.setAttribute('role', 'button');
+diceBox.setAttribute('aria-label', 'Würfeln');
+diceBox.addEventListener('click', () => {
+    if (!rollButton.disabled) rollButton.click();
+});
+diceBox.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        if (!rollButton.disabled) rollButton.click();
+    }
+});
 rollButton.addEventListener('click', () => {
     if (finished || doublePending || remaining.length) return;
     faces = [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
