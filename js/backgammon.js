@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.5.1
+ * Version:           0.5.2
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -22,6 +22,10 @@
  */
 'use strict';
 const settings = document.querySelector('main').dataset;
+const testEnabled = settings.testEnabled === '1';
+const historyEnabled = settings.historyEnabled === '1';
+document.querySelector('.test-controls').hidden = !testEnabled;
+document.querySelector('.history').hidden = !historyEnabled;
 const matchEnabled = settings.matchEnabled === '1';
 const doublingEnabled = settings.doublingEnabled === '1';
 document.querySelector('.scoreboard').hidden = !matchEnabled;
@@ -184,6 +188,7 @@ function canDouble() {
 }
 
 function logEvent(message) {
+    if (!historyEnabled) return;
     const entry = document.createElement('li');
     entry.textContent = message;
     history.append(entry);
@@ -314,9 +319,7 @@ function play(to){
     const m=legal().find(m=>m.from===selected&&m.to===to);
     if(!m)return;
     snapshots.push({ state, remaining: remaining.slice() });
-    const entry = document.createElement('li');
-    entry.textContent = 'Zug ' + turn + ' · ' + name(player) + ' · ' + m.d + ' Augen · ' + m.from + ' → ' + (m.to === 'off' ? 'Ablage' : m.to);
-    history.append(entry);
+    logEvent('Zug ' + turn + ' · ' + name(player) + ' · ' + m.d + ' Augen · ' + m.from + ' → ' + (m.to === 'off' ? 'Ablage' : m.to));
     state=apply(state,player,m);
     remaining=removeDie(remaining,m.d);
     selected=null;
@@ -412,7 +415,7 @@ for(const p of [-1,1]){
 }
 // Testaufstellung zum Herauswürfeln für beide Farben.
 function testHome(color) {
-    if (matchWinner) return;
+    if (!testEnabled || matchWinner) return;
     if (!finished && !opening && !testMode && !window.confirm('Laufende Partie ohne Wertung abbrechen?')) return;
     reset();
     testMode = true;
