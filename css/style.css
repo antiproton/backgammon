@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             css/style.css
- * Version:           0.5.16
+ * Version:           0.5.17
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -589,7 +589,7 @@ footer {
 
 /* Nussbaumholz: feine Maserung ohne externe Bilddateien. */
 :root {
-    --wood-grain: repeating-linear-gradient(88deg, transparent 0px, #30180c22 1px, transparent 3px, #e6b17b18 5px, transparent 9px), repeating-linear-gradient(92deg, transparent 0px, #32190c30 2px, transparent 6px, #c58a5022 12px, transparent 19px), linear-gradient(100deg, #633719, #925b32 43%, #754422 72%, #593018);
+    --wood-grain: repeating-linear-gradient(90deg, transparent 0px, #32170912 1px, transparent 2px, #e5a56a0d 3px, transparent 7px), repeating-linear-gradient(90deg, transparent 0px, #381b101c 2px, transparent 4px, #b77c4814 9px, transparent 17px), repeating-linear-gradient(90deg, transparent 0px, #32170918 3px, transparent 8px, #d59b6410 13px, transparent 31px), linear-gradient(90deg, #814626, #925431 16%, #794021 48%, #854827 83%, #67351c);
 }
 .tray, .turn-panel, .bar {
     background: var(--wood-grain);
@@ -597,4 +597,13 @@ footer {
 .board {
     border-color: transparent;
     background: linear-gradient(100deg, #d9ac75, #f1d0a1, #d9ac75) padding-box, var(--wood-grain) border-box;
+}
+
+/* Schmale Profilkanten wie bei einem Holzrahmen. */
+.tray, .turn-panel {
+    border-color: #784224;
+    box-shadow: inset 2px 0 2px #e4a36a44, inset 5px 0 3px #32180e66, inset -2px 0 2px #32180e88;
+}
+.bar {
+    box-shadow: inset 2px 0 2px #e4a36a44, inset -2px 0 3px #32180e88;
 }
