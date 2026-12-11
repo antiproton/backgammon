@@ -3,11 +3,11 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             index.php
- * Version:           0.5.0
+ * Version:           0.5.1
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
- * Letzte Änderung:   10.12.2026
+ * Letzte Änderung:   11.12.2026
  * Copyright:         (c) 2026 Dr. R. Urban
  * Lizenz:            MIT
  *
@@ -22,6 +22,7 @@
  * ============================================================
  */
 declare(strict_types=1);
+$config = require __DIR__ . '/config.php';
 ?>
 <!DOCTYPE html>
 <html lang="de">
@@ -29,15 +30,15 @@ declare(strict_types=1);
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Online-Backgammon</title>
-        <link rel="stylesheet" href="css/style.css?v=0.5.0">
-        <script src="js/backgammon.js?v=0.5.0" defer>
+        <link rel="stylesheet" href="css/style.css?v=0.5.1">
+        <script src="js/backgammon.js?v=0.5.1" defer>
         </script>
     </head>
     <body>
-        <main>
+        <main data-match-enabled="<?= $config['match_enabled'] ? '1' : '0' ?>" data-doubling-enabled="<?= $config['doubling_enabled'] ? '1' : '0' ?>">
             <header>
                 <h1>Backgammon</h1>
-                <p>Version 0.5.0 · Lokales Spiel</p>
+                <p>Version 0.5.1 · Lokales Spiel</p>
             </header>
             <section class="scoreboard" aria-label="Punktestand">
                 <span>Weiß: <strong id="score-white">0</strong></span>
