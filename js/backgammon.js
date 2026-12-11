@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.7.8
+ * Version:           0.7.9
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -654,6 +654,82 @@ function syncActiveStoneSize() {
     activeStone.style.width = diameter + 'px';
     activeStone.style.height = diameter + 'px';
 }
+// Spielstand lokal speichern, ohne eine Serverdatenbank zu benötigen.
+const storageKey = 'backgammon:game:1:' + location.pathname;
+function saveGame() {
+    if (!state) return;
+    try {
+        localStorage.setItem(storageKey, JSON.stringify({
+            state, player, remaining, selected, finished, faces, opening,
+            snapshots, turn, awaitingFirstRoll, score, testMode, cubeValue,
+            cubeOwner, doublePending, matchLength, matchWinner, crawfordUsed,
+            crawfordGame, botEnabled, language, botColor,
+            botSelected: document.getElementById('bot-select').checked,
+            autoRoll: autoRollTimer !== null,
+            status: originalTexts.get(status) || status.textContent,
+            history: Array.from(history.children, entry => originalTexts.get(entry) || entry.textContent)
+        }));
+    } catch (error) {
+        console.warn('Spielstand konnte nicht gespeichert werden.', error);
+    }
+}
+function validPosition(position) {
+    return position && Array.isArray(position.points) &&
+        position.points.length === 25 && position.points[0] === 0 &&
+        position.points.every(Number.isInteger) &&
+        [-1, 1].every(p => Number.isInteger(position.bar?.[p]) &&
+            Number.isInteger(position.off?.[p]) && position.bar[p] >= 0 &&
+            position.off[p] >= 0 && position.points.reduce((sum, n) =>
+                sum + Math.max(0, n * p), 0) + position.bar[p] + position.off[p] === 15);
+}
+function restoreGame() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        const validDice = a => Array.isArray(a) && a.every(n => Number.isInteger(n) && n >= 1 && n <= 6);
+        if (!saved || !validPosition(saved.state) || ![-1, 1].includes(saved.player) ||
+            !validDice(saved.faces) || saved.faces.length !== 2 ||
+            !validDice(saved.remaining) || saved.remaining.length > 4 ||
+            !Array.isArray(saved.snapshots) || !saved.snapshots.every(s => validPosition(s.state) && validDice(s.remaining)) ||
+            !Array.isArray(saved.history) || !saved.score ||
+            saved.botColor !== botColor) return false;
+        ({state, player, remaining, selected, finished, faces, opening,
+            snapshots, turn, awaitingFirstRoll, testMode, cubeValue, cubeOwner,
+            doublePending, matchLength, matchWinner, crawfordUsed, crawfordGame,
+            botEnabled, language} = saved);
+        language = language === 'en' ? 'en' : 'de';
+        score[1] = saved.score[1];
+        score[-1] = saved.score[-1];
+        doublingEnabled = settings.doublingEnabled === '1' && !botEnabled;
+        document.querySelector('.cube-panel').hidden = !doublingEnabled;
+        document.getElementById('bot-select').checked = saved.botSelected;
+        document.getElementById('match-length').value = matchLength;
+        if (languageSelect) languageSelect.value = language;
+        applyLanguage();
+        history.replaceChildren();
+        saved.history.forEach(logEvent);
+        renderScore();
+        render();
+        setMessage(rollButton, opening ? 'Eröffnungswurf' : 'Würfeln');
+        setMessage(status, saved.status);
+        if (isBotTurn()) scheduleBot();
+        else if (saved.autoRoll && !finished && !doublePending && !remaining.length) {
+            autoRollTimer = window.setTimeout(() => {
+                autoRollTimer = null;
+                rollButton.click();
+            }, 0);
+        }
+        return true;
+    } catch (error) {
+        console.warn('Spielstand konnte nicht geladen werden.', error);
+        return false;
+    }
+}
+// Nach abgeschlossenen DOM-Änderungen den vollständigen Zustand sichern.
+const persistenceObserver = new MutationObserver(saveGame);
+document.getElementById('bot-select').addEventListener('change', saveGame);
+window.addEventListener('pagehide', saveGame);
 const boardSizeObserver = new ResizeObserver(syncActiveStoneSize);
 boardSizeObserver.observe(document.getElementById('board'));
-reset();
+if (!restoreGame()) reset();
+persistenceObserver.observe(document.querySelector('main'), {childList: true, subtree: true, characterData: true});
+saveGame();
