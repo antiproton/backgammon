@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             index.php
- * Version:           0.5.17
+ * Version:           0.5.18
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -23,6 +23,10 @@
  */
 declare(strict_types=1);
 $config = require __DIR__ . '/config.php';
+$backgroundColor = (int) ($config['background_color'] ?? 2);
+if (!in_array($backgroundColor, [1, 2, 3, 4], true)) {
+    $backgroundColor = 2;
+}
 ?>
 <!DOCTYPE html>
 <html lang="de">
@@ -30,11 +34,11 @@ $config = require __DIR__ . '/config.php';
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Online-Backgammon</title>
-        <link rel="stylesheet" href="css/style.css?v=0.5.17">
-        <script src="js/backgammon.js?v=0.5.17" defer>
+        <link rel="stylesheet" href="css/style.css?v=0.5.18">
+        <script src="js/backgammon.js?v=0.5.18" defer>
         </script>
     </head>
-    <body>
+    <body class="background-<?= $backgroundColor ?>">
         <main data-roll-button-enabled="<?= ($config['roll_button_enabled'] ?? true) ? '1' : '0' ?>" data-undo-button-enabled="<?= ($config['undo_button_enabled'] ?? true) ? '1' : '0' ?>" data-test-enabled="<?= $config['test_enabled'] ? '1' : '0' ?>" data-history-enabled="<?= $config['history_enabled'] ? '1' : '0' ?>" data-match-enabled="<?= $config['match_enabled'] ? '1' : '0' ?>" data-doubling-enabled="<?= $config['doubling_enabled'] ? '1' : '0' ?>">
             <?php if ($config['title_enabled'] ?? true): ?>
                 <header>
@@ -104,7 +108,7 @@ $config = require __DIR__ . '/config.php';
                 <h2>Spielzugprotokoll</h2>
                 <ol id="history"></ol>
             </section>
-            <footer>Version 0.5.17 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer>
+            <footer>Version 0.5.18 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer>
         </main>
     </body>
 </html>
