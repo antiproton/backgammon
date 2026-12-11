@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.5.8
+ * Version:           0.5.9
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -62,6 +62,10 @@ function renderScore() {
     document.getElementById('score-black').textContent = score[-1];
 }
 const undoButton = document.getElementById('undo');
+const rollButtonEnabled = settings.rollButtonEnabled === '1';
+const undoButtonEnabled = settings.undoButtonEnabled === '1';
+rollButton.hidden = !rollButtonEnabled;
+undoButton.hidden = !undoButtonEnabled;
 const history = document.getElementById('history');
 const activePlayer = document.getElementById('active-player');
 const name=p=>p===1?'Weiß':'Schwarz';
@@ -289,7 +293,7 @@ function render(){
     diceBox.tabIndex = rollButton.disabled ? -1 : 0;
     if (faces) showDice();
     renderCube();
-    undoButton.disabled = finished || !snapshots.length;
+    undoButton.disabled = !undoButtonEnabled || finished || !snapshots.length;
     activePlayer.textContent = opening ? 'Spielbeginn' : name(player) + (finished ? ' gewinnt' : awaitingFirstRoll ? ' beginnt die Partie' : ' ist am Zug');
     const activeStone = document.getElementById('active-stone');
     activeStone.hidden = opening;
@@ -403,7 +407,7 @@ rollButton.addEventListener('click', () => {
 
 // Einzelzug innerhalb des laufenden Spielzuges zurücknehmen.
 undoButton.addEventListener('click', () => {
-    if (!snapshots.length || finished) return;
+    if (!undoButtonEnabled || !snapshots.length || finished) return;
     const previous = snapshots.pop();
     state = previous.state;
     remaining = previous.remaining;
