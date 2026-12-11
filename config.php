@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             config.php
- * Version:           0.7.0
+ * Version:           0.7.1
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
