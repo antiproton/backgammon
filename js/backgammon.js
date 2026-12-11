@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.5.4
+ * Version:           0.5.5
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -492,7 +492,6 @@ document.getElementById('match-length').addEventListener('change', () => {
     renderMatch();
 });
 document.getElementById('reset').addEventListener('click', () => {
-    if (!finished && !opening && !testMode && !window.confirm('Laufende Partie ohne Wertung abbrechen?')) return;
     reset();
 });
 reset();
