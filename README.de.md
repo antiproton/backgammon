@@ -2,7 +2,7 @@
 
 [English](README.md) | Deutsch
 
-**Version:** 0.5.1 (lokales Spiel)  
+**Version:** 0.5.2 (lokales Spiel)  
 **Ersteller:** ChatGPT / Dr. R. Urban
 
 Ein webbasiertes Backgammon-Projekt mit PHP, JavaScript und CSS. Die Entwicklung erfolgt schrittweise, zunächst lokal unter XAMPP, später mit Online-Mehrspielermodus.
@@ -17,7 +17,7 @@ Ein webbasiertes Backgammon-Projekt mit PHP, JavaScript und CSS. Die Entwicklung
 2. Apache über XAMPP starten.
 3. Im Browser `http://localhost/backgammon/` aufrufen.
 
-Für Version 0.5.1 wird **keine Datenbank** benötigt.
+Für Version 0.5.2 wird **keine Datenbank** benötigt.
 
 ## Bereits enthalten
 - Brett mit 24 Points und regulärer Startaufstellung (je 15 Steine pro Farbe)
@@ -36,7 +36,7 @@ Spielerverwaltung, Computerspieler, Datenbankanbindung, Online-Partien und Verdo
 ## Entwicklungsplan
 1. **0.1.x:** Spielfeld und Würfel
 2. **0.2.x:** Interaktive Züge und Regelprüfung
-3. **0.5.1:** Spielzustand und Partieverlauf
+3. **0.5.2:** Spielzustand und Partieverlauf
 4. **Später:** Benutzer, Mehrspielerbetrieb und Computergegner
 
 ## Sicherheit
@@ -64,3 +64,5 @@ Matchziel 3, 5, 7, 9, 11 oder 15 Punkte (Standard 5). Neue Partien behalten den 
 
 ## Konfiguration
 In `config.php` lassen sich `match_enabled` und `doubling_enabled` unabhängig mit true/false einstellen. Standard: beide aktiv. Ohne Match werden Einzelpartien gewertet. Crawford gilt nur bei beiden aktiven Optionen. Nach Änderungen die Seite neu laden.
+
+Die Optionen `test_enabled` und `history_enabled` schalten Testmodus und Spielzugprotokoll unabhängig ein oder aus. Standard: beide aktiv. Rückgängig bleibt ohne Protokoll verfügbar.
