@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             css/style.css
- * Version:           0.5.5
+ * Version:           0.5.6
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -339,7 +339,9 @@ button:disabled {
 }
 #dice.opening {
     left: 50%;
-    gap: 12cqw;
+    width: 100%;
+    gap: 0;
+    justify-content: space-around;
     flex-direction: row-reverse;
 }
 .die.used {
