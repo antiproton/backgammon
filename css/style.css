@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             css/style.css
- * Version:           0.5.14
+ * Version:           0.5.15
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -579,4 +579,10 @@ footer {
     background: radial-gradient(circle at 35% 25%, #414443, #303332 75%, #202322);
     border-color: #171918;
     box-shadow: 0 2px 3px #0008, inset 0 0 0 2px #ffffff18, inset 0 -2px 3px #0005;
+}
+
+/* Spielerstein übernimmt den Durchmesser eines Spielfeldsteins. */
+.turn-stone {
+    max-width: none;
+    flex-shrink: 0;
 }
