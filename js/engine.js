@@ -1,7 +1,7 @@
 /**
  * Projekt: Online-Backgammon
  * Datei: js/engine.js
- * Version: 0.8.2
+ * Version: 0.9.0
  * Ersteller: ChatGPT / Dr. R. Urban
  * Erstellt am: 11.12.2026
  * Letzte Änderung: 11.12.2026
@@ -12,17 +12,24 @@
 'use strict';
 window.BackgammonEngine = {
     evaluate(state, player, level) {
+        if (state.off[player] === 15) return 100000;
+        if (state.off[-player] === 15) return -100000;
+        const occupied = p => state.points.map((n, i) => n * p > 0 ? i : 0).filter(Boolean);
+        const white = occupied(1);
+        const black = occupied(-1);
+        const contact = state.bar[1] || state.bar[-1] ||
+            (white.length && black.length && Math.max(...white) > Math.min(...black));
         function value(p) {
             let pip = state.bar[p] * 25;
-            let made = 0;
-            let home = 0;
-            let exposed = 0;
-            let prime = 0;
-            let run = 0;
+            let made = 0, home = 0, prime = 0, run = 0, risk = 0, back = 0, waste = 0;
             for (let d = 1; d <= 24; d++) {
                 const i = p === 1 ? d : 25 - d;
                 const count = state.points[i] * p;
-                if (count > 0) pip += count * d;
+                if (count > 0) {
+                    pip += count * d;
+                    back = d;
+                    if (d <= 6) waste += count * (6 - d);
+                }
                 if (count >= 2) {
                     made++;
                     if (d <= 6) home++;
@@ -31,32 +38,88 @@ window.BackgammonEngine = {
                 } else {
                     run = 0;
                 }
-                if (count === 1) {
-                    for (let step = 1; step <= 6; step++) {
+                if (count === 1 && contact) {
+                    // Direkte Treffer und mögliche Kombinationen zweier Würfel.
+                    for (let step = 1; step <= 12; step++) {
                         const j = i - p * step;
-                        if (j >= 1 && j <= 24 && state.points[j] * p < 0) exposed++;
+                        if (j >= 1 && j <= 24 && state.points[j] * p < 0) {
+                            risk += step <= 6 ? 1 : 0.3;
+                        }
                     }
-                    if (d <= 6 && state.bar[-p]) exposed++;
+                    if (d >= 19 && state.bar[-p]) risk += 2;
                 }
             }
-            return -pip + state.off[p] * 8 - state.bar[p] * 12 +
-                level * (made * 2 + home * 3 + prime * 2 - exposed * 2);
+            if (!contact) return -pip + state.off[p] * 4 - waste * 0.3;
+            return -pip + state.off[p] * 4 - state.bar[p] * (8 + level) +
+                made * level * 1.5 + home * level * 2.5 +
+                prime * prime * level * 0.5 - risk * level * 1.8 - back * 0.5;
         }
-        if (state.off[player] === 15) return 100000;
         return value(player) - value(-player);
     },
-    choose(state, player, candidates, apply, level) {
-        let best = null;
-        let bestScore = -Infinity;
+    choose(state, player, candidates, apply, level, sequences) {
+        // Identische Endstellungen nur einmal bewerten.
+        const unique = new Map();
         for (const sequence of candidates) {
             let position = state;
             for (const move of sequence) position = apply(position, player, move);
-            const score = this.evaluate(position, player, level) + Math.random() * (6 - level);
-            if (score > bestScore) {
-                bestScore = score;
-                best = sequence;
+            const key = JSON.stringify(position);
+            if (!unique.has(key)) {
+                unique.set(key, {sequence, position, score: this.evaluate(position, player, level)});
             }
         }
-        return best;
+        const ranked = Array.from(unique.values()).sort((a, b) => b.score - a.score);
+        if (!ranked.length) return null;
+        if (ranked[0].score >= 100000) return ranked[0].sequence;
+        if (level <= 3 || !sequences) {
+            const noise = [0, 18, 7, 0][level] || 0;
+            let best = ranked[0], bestScore = -Infinity;
+            for (const item of ranked) {
+                const score = item.score + Math.random() * noise;
+                if (score > bestScore) {
+                    best = item;
+                    bestScore = score;
+                }
+            }
+            return best.sequence;
+        }
+        // Begrenzte Kandidatenauswahl; gegnerische Würfe gewichtet auswerten.
+        const shortlist = ranked.slice(0, level === 5 ? 5 : 3);
+        const rolls = [];
+        for (let a = 1; a <= 6; a++) {
+            for (let b = a; b <= 6; b++) {
+                if (level === 4 && a !== b && a + b !== 7) continue;
+                rolls.push({dice: a === b ? [a,a,a,a] : [a,b], weight: a === b ? 1 : 2});
+            }
+        }
+        let best = shortlist[0], bestScore = -Infinity;
+        for (const item of shortlist) {
+            let total = 0, weights = 0;
+            for (const roll of rolls) {
+                let replies = sequences(item.position, -player, roll.dice);
+                if (replies.length && replies[0].length === 1 && roll.dice[0] !== roll.dice[1]) {
+                    const high = Math.max(...replies.map(s => s[0].d));
+                    replies = replies.filter(s => s[0].d === high);
+                }
+                let worst = Infinity;
+                const seen = new Set();
+                for (const reply of replies) {
+                    let pos = item.position;
+                    for (const move of reply) pos = apply(pos, -player, move);
+                    const key = JSON.stringify(pos);
+                    if (seen.has(key)) continue;
+                    seen.add(key);
+                    worst = Math.min(worst, this.evaluate(pos, player, level));
+                }
+                if (!replies.length) worst = item.score;
+                total += worst * roll.weight;
+                weights += roll.weight;
+            }
+            const score = item.score * 0.25 + total / weights * 0.75;
+            if (score > bestScore) {
+                best = item;
+                bestScore = score;
+            }
+        }
+        return best.sequence;
     }
 };
