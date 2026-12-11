@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.5.6
+ * Version:           0.5.7
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -36,6 +36,7 @@ const initial={
 const board=document.getElementById('board'), diceBox=document.getElementById('dice'), dice=document.querySelectorAll('.die'), status=document.getElementById('status'), rollButton=document.getElementById('roll');
 let state, player, remaining, selected, finished, faces;
 let opening, snapshots, turn;
+let awaitingFirstRoll = false;
 const score = { 1: 0, '-1': 0 };
 let testMode = false;
 let cubeValue = 1;
@@ -183,7 +184,7 @@ function highlight(){
 }
 // Verdopplung nur vor dem Würfeln und durch den berechtigten Spieler.
 function canDouble() {
-    return doublingEnabled && !opening && !finished && !doublePending && !remaining.length && !crawfordGame &&
+    return doublingEnabled && !opening && !awaitingFirstRoll && !finished && !doublePending && !remaining.length && !crawfordGame &&
         cubeValue < 64 && (cubeOwner === 0 || cubeOwner === player);
 }
 
@@ -288,12 +289,12 @@ function render(){
     if (faces) showDice();
     renderCube();
     undoButton.disabled = finished || !snapshots.length;
-    activePlayer.textContent = opening ? 'Spielbeginn' : name(player) + (finished ? ' gewinnt' : ' ist am Zug');
+    activePlayer.textContent = opening ? 'Spielbeginn' : name(player) + (finished ? ' gewinnt' : awaitingFirstRoll ? ' beginnt die Partie' : ' ist am Zug');
     const activeStone = document.getElementById('active-stone');
     activeStone.hidden = opening;
     activeStone.classList.toggle('white', player === 1);
     activeStone.classList.toggle('black', player === -1);
-    const splitOpeningDice = !testMode && turn === 1;
+    const splitOpeningDice = !testMode && (opening || awaitingFirstRoll);
     diceBox.classList.toggle('left', !splitOpeningDice && player === -1);
     diceBox.classList.toggle('opening', splitOpeningDice);
     dice.forEach((die, i) => {
@@ -367,19 +368,24 @@ rollButton.addEventListener('click', () => {
         faces = [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
     } while (opening && faces[0] === faces[1]);
     showDice();
-    const wasOpening = opening;
     if (opening) {
         player = faces[0] > faces[1] ? 1 : -1;
         opening = false;
         rollButton.textContent = 'Würfeln';
+        awaitingFirstRoll = true;
+        remaining = [];
+        render();
+        status.textContent = 'Eröffnungswurf: Weiß ' + faces[0] + ', Schwarz ' + faces[1] + '. ' + name(player) + ' beginnt die Partie – bitte würfeln.';
+        return;
     }
+    awaitingFirstRoll = false;
     remaining = faces[0] === faces[1] ? Array(4).fill(faces[0]) : faces.slice();
     if (!legal().length) {
         next(name(player) + ' kann mit ' + faces.join(' und ') + ' nicht ziehen.');
         return;
     }
     render();
-    status.textContent = (wasOpening ? 'Eröffnungswurf: Weiß ' + faces[0] + ', Schwarz ' + faces[1] + '. ' + name(player) + ' beginnt. ' : name(player) + ' – ') + 'Verbleibende Augen: ' + remaining.join(', ');
+    status.textContent = name(player) + ' – verbleibende Augen: ' + remaining.join(', ');
 });
 
 // Einzelzug innerhalb des laufenden Spielzuges zurücknehmen.
@@ -402,6 +408,7 @@ function reset(autoOpening = true){
     doublePending = false;
     testMode = false;
     opening = true;
+    awaitingFirstRoll = false;
     snapshots = [];
     turn = 1;
     faces = [1, 1];
