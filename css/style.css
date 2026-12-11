@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             css/style.css
- * Version:           0.7.3
+ * Version:           0.7.4
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -677,4 +677,16 @@ body.background-4 {
 }
 .turn-panel {
     padding-top: 38px;
+}
+
+/* Bar-Steine behalten den Durchmesser der Spielfeldsteine. */
+.bar-stack .stone {
+    max-width: none;
+    max-height: none;
+    flex-shrink: 0;
+    box-sizing: border-box;
+}
+.bar-stack {
+    min-width: 0;
+    overflow-x: visible;
 }
