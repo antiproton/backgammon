@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             css/style.css
- * Version:           0.5.2
+ * Version:           0.5.3
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -505,4 +505,16 @@ button:disabled {
 .test-controls[hidden],
 .history[hidden] {
     display: none;
+}
+
+/* Würfel als zusätzliche Eingabemöglichkeit. */
+#dice.rollable .die {
+    pointer-events: auto;
+    cursor: pointer;
+}
+#dice.rollable .die:hover {
+    outline: 2px solid #e8c477;
+}
+#dice.rollable:focus-visible {
+    outline: 2px solid #e8c477;
 }
