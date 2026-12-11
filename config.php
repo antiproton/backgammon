@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             config.php
- * Version:           0.5.17
+ * Version:           0.5.18
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -44,4 +44,7 @@ return [
 
     // Überschrift Backgammon anzeigen.
     'title_enabled' => false,
+
+    // Hintergrundfarbe: 1 = Grün, 2 = Braun, 3 = Blau, 4 = Anthrazit.
+    'background_color' => 1,
 ];
