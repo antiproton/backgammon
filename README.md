@@ -2,7 +2,7 @@
 
 English | [Deutsch](README.de.md)
 
-**Version:** 0.5.6 (local game)  
+**Version:** 0.5.7 (local game)  
 **Creators:** ChatGPT / Dr. R. Urban
 
 A web-based backgammon project built with PHP, JavaScript and CSS. Development proceeds in stages, initially running locally under XAMPP, with online multiplayer planned for a later stage.
@@ -17,7 +17,7 @@ A web-based backgammon project built with PHP, JavaScript and CSS. Development p
 2. Start Apache using XAMPP.
 3. Open `http://localhost/backgammon/` in your browser.
 
-Version 0.5.6 requires **no database**.
+Version 0.5.7 requires **no database**.
 
 ## Current features
 - Board with 24 points and standard starting position (15 checkers per color)
@@ -34,7 +34,7 @@ Player management, computer opponents, database integration, online matches and 
 ## Development roadmap
 1. **0.1.x:** Board and dice
 2. **0.2.x:** Interactive moves and rule validation
-3. **0.5.6:** Game state and match history
+3. **0.5.7:** Game state and match history
 4. **Later:** User accounts, multiplayer and computer opponents
 
 ## Security
@@ -71,8 +71,8 @@ The `test_enabled` and `history_enabled` options independently enable or disable
 
 Click either die to roll when a roll is permitted. The roll button remains available.
 
-New games automatically roll for the starting player; ties are rerolled. The higher roller plays both dice. Dice retain their faces between turns until clicked to roll again.
+New games automatically roll for the starting player; ties are rerolled. The higher roller starts and rolls again for the first move (house rule). Dice retain their faces between turns until clicked to roll again.
 
 New Game starts immediately without an abandonment confirmation. Unfinished games are not scored.
 
-During the opening turn, White's die is shown on the right and Black's on the left. Subsequent turns show both dice on the active player's side.
+During the starting-player selection, White's die is shown on the right and Black's on the left. The first and subsequent playing rolls show both dice on the active player's side.
