@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.7.7
+ * Version:           0.7.8
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -310,6 +310,18 @@ function finishGame(result) {
 function render(){
     document.getElementById('computer-black').hidden = !botEnabled || botColor !== -1 || testMode;
     document.getElementById('computer-white').hidden = !botEnabled || botColor !== 1 || testMode;
+    // Menschliche Spieler in der linken Ablage kennzeichnen.
+    for (const color of [-1, 1]) {
+        const human = document.getElementById('human-' + (color === 1 ? 'white' : 'black'));
+        human.hidden = botEnabled && !testMode && botColor === color;
+        const customName = (settings.playerName || '').trim();
+        if (botEnabled && !testMode && customName) {
+            originalTexts.delete(human);
+            human.textContent = customName;
+        } else {
+            setMessage(human, botEnabled && !testMode ? 'Spieler' : (color === 1 ? 'Spieler 1' : 'Spieler 2'));
+        }
+    }
     board.replaceChildren(diceBox);
     const bar=document.createElement('div');
     bar.className='bar';
