@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             css/style.css
- * Version:           0.5.1
+ * Version:           0.5.2
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -498,5 +498,11 @@ button:disabled {
 /* Deaktivierte Spielfunktionen ausblenden. */
 .scoreboard[hidden],
 .cube-panel[hidden] {
+    display: none;
+}
+
+/* Optionale Testfunktionen und Protokoll ausblenden. */
+.test-controls[hidden],
+.history[hidden] {
     display: none;
 }
