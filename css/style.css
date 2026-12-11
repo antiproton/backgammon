@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             css/style.css
- * Version:           0.8.1
+ * Version:           0.8.2
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -774,4 +774,11 @@ body.background-4 {
 }
 .mode-options input {
     accent-color: #28643d;
+}
+
+/* Leuchtende Schrift für den Spieler am Zug. */
+.tray .off-zone.active-turn > span:not(.off-count) {
+    color: #fff3a0;
+    font-weight: bold;
+    text-shadow: 0 0 4px #ffdc65, 0 0 9px #ffb82e;
 }
