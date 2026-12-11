@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.7.9
+ * Version:           0.8.0
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -23,6 +23,10 @@
 'use strict';
 const settings = document.querySelector('main').dataset;
 let botEnabled = settings.botEnabled === '1';
+let bothBots = false;
+function computerColor(color) {
+    return botEnabled && (bothBots || botColor === color);
+}
 const botColor = settings.botColor === 'white' ? 1 : -1;
 const botLevel = Math.max(1, Math.min(5, Number(settings.botLevel) || 3));
 const botDelay = Math.max(100, Number(settings.botDelay) || 2500);
@@ -308,12 +312,12 @@ function finishGame(result) {
 }
 
 function render(){
-    document.getElementById('computer-black').hidden = !botEnabled || botColor !== -1 || testMode;
-    document.getElementById('computer-white').hidden = !botEnabled || botColor !== 1 || testMode;
+    document.getElementById('computer-black').hidden = !computerColor(-1) || testMode;
+    document.getElementById('computer-white').hidden = !computerColor(1) || testMode;
     // Menschliche Spieler in der linken Ablage kennzeichnen.
     for (const color of [-1, 1]) {
         const human = document.getElementById('human-' + (color === 1 ? 'white' : 'black'));
-        human.hidden = botEnabled && !testMode && botColor === color;
+        human.hidden = !testMode && computerColor(color);
         const customName = (settings.playerName || '').trim();
         if (botEnabled && !testMode && customName) {
             originalTexts.delete(human);
@@ -392,7 +396,7 @@ function render(){
     });
 }
 function isBotTurn() {
-    return botEnabled && !testMode && !opening && player === botColor && !finished;
+    return botEnabled && !testMode && !opening && computerColor(player) && !finished;
 }
 function scheduleBot() {
     window.clearTimeout(botTimer);
@@ -486,7 +490,7 @@ diceBox.addEventListener('click', () => {
 diceBox.addEventListener('keydown', ev => {
     if (ev.key === 'Enter' || ev.key === ' ') {
         ev.preventDefault();
-        if (!rollButton.disabled) rollButton.click();
+        if (!rollButton.disabled && !isBotTurn()) rollButton.click();
     }
 });
 rollButton.addEventListener('click', () => {
@@ -534,7 +538,9 @@ undoButton.addEventListener('click', () => {
 function reset(autoOpening = true){
     if (matchWinner) return;
     window.clearTimeout(botTimer);
-    botEnabled = document.getElementById('bot-select').checked;
+    const mode = document.getElementById('bot-select').value;
+    botEnabled = mode !== 'human';
+    bothBots = mode === 'both';
     doublingEnabled = settings.doublingEnabled === '1' && !botEnabled;
     document.querySelector('.cube-panel').hidden = !doublingEnabled;
     window.clearTimeout(autoRollTimer);
@@ -664,7 +670,8 @@ function saveGame() {
             snapshots, turn, awaitingFirstRoll, score, testMode, cubeValue,
             cubeOwner, doublePending, matchLength, matchWinner, crawfordUsed,
             crawfordGame, botEnabled, language, botColor,
-            botSelected: document.getElementById('bot-select').checked,
+            bothBots,
+            botSelected: document.getElementById('bot-select').value,
             autoRoll: autoRollTimer !== null,
             status: originalTexts.get(status) || status.textContent,
             history: Array.from(history.children, entry => originalTexts.get(entry) || entry.textContent)
@@ -701,7 +708,8 @@ function restoreGame() {
         score[-1] = saved.score[-1];
         doublingEnabled = settings.doublingEnabled === '1' && !botEnabled;
         document.querySelector('.cube-panel').hidden = !doublingEnabled;
-        document.getElementById('bot-select').checked = saved.botSelected;
+        bothBots = saved.bothBots === true;
+        document.getElementById('bot-select').value = typeof saved.botSelected === 'string' ? saved.botSelected : (saved.botSelected ? 'bot' : 'human');
         document.getElementById('match-length').value = matchLength;
         if (languageSelect) languageSelect.value = language;
         applyLanguage();
