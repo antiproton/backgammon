@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.5.14
+ * Version:           0.5.15
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -299,6 +299,7 @@ function render(){
     activeStone.hidden = opening;
     activeStone.classList.toggle('white', player === 1);
     activeStone.classList.toggle('black', player === -1);
+    syncActiveStoneSize();
     const splitOpeningDice = !testMode && (opening || awaitingFirstRoll);
     diceBox.classList.toggle('left', !splitOpeningDice && player === -1);
     diceBox.classList.toggle('opening', splitOpeningDice);
@@ -521,5 +522,16 @@ document.getElementById('match-length').addEventListener('change', () => {
 document.getElementById('reset').addEventListener('click', () => {
     reset();
 });
+// Durchmesser der Spieleranzeige an das Spielfeld anpassen.
+function syncActiveStoneSize() {
+    const point = document.querySelector('#board .point');
+    const stone = document.querySelector('#board .point .stone');
+    const activeStone = document.getElementById('active-stone');
+    if (!point) return;
+    const diameter = stone ? stone.getBoundingClientRect().width : Math.min(58, point.clientWidth * 0.85);
+    activeStone.style.width = diameter + 'px';
+    activeStone.style.height = diameter + 'px';
+}
+const boardSizeObserver = new ResizeObserver(syncActiveStoneSize);
+boardSizeObserver.observe(document.getElementById('board'));
 reset();
-
