@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             config.php
- * Version:           0.5.12
+ * Version:           0.5.13
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -41,4 +41,7 @@ return [
 
     // Schaltfläche Rückgängig aktivieren.
     'undo_button_enabled' => false,
+
+    // Überschrift Backgammon anzeigen.
+    'title_enabled' => false,
 ];
