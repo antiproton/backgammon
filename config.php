@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             config.php
- * Version:           0.5.1
+ * Version:           0.5.2
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -29,4 +29,10 @@ return [
 
     // Verdopplungswürfel aktivieren.
     'doubling_enabled' => true,
+
+    // Testmodus aktivieren.
+    'test_enabled' => true,
+
+    // Spielzugprotokoll aktivieren.
+    'history_enabled' => true,
 ];
