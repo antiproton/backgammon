@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             css/style.css
- * Version:           0.5.18
+ * Version:           0.5.19
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -620,4 +620,18 @@ body.background-3 {
 }
 body.background-4 {
     background: #303030;
+}
+
+/* Profilierte Holzränder mit Lichtkante und dunklem Abschluss. */
+.board, .tray, .turn-panel {
+    border-radius: 3px;
+    outline: 1px solid #48230f;
+    box-shadow: inset 0 0 0 1px #e2a36a66, inset 0 0 0 3px #50271166, 1px 0 0 #c18a57, 3px 0 0 #48230f, 5px 2px 6px #0005;
+}
+.tray, .turn-panel {
+    border: 4px solid transparent;
+    background: var(--wood-grain) padding-box, linear-gradient(90deg, #51270f, #a76b3e 25%, #75401f 65%, #d29a63 82%, #48230f) border-box;
+}
+.board {
+    background: linear-gradient(100deg, #d9ac75, #f1d0a1, #d9ac75) padding-box, var(--wood-grain) border-box;
 }
