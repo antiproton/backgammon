@@ -2,7 +2,7 @@
 /**
  * Projekt: Online-Backgammon
  * Datei: languages/de.php
- * Version: 0.7.9
+ * Version: 0.8.0
  * Ersteller: ChatGPT / Dr. R. Urban
  * Erstellt am: 11.12.2026
  * Letzte Änderung: 11.12.2026
@@ -83,4 +83,6 @@ return [
     'Gegen einen Computer spielen' => 'Gegen einen Computer spielen',
     'Computer' => 'Computer',
     'Spieler' => 'Spieler',
+    'vs. Mensch' => 'vs. Mensch',
+    'Spielmodus' => 'Spielmodus',
 ];
