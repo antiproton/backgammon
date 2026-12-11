@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             index.php
- * Version:           0.5.14
+ * Version:           0.5.15
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -30,8 +30,8 @@ $config = require __DIR__ . '/config.php';
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Online-Backgammon</title>
-        <link rel="stylesheet" href="css/style.css?v=0.5.14">
-        <script src="js/backgammon.js?v=0.5.14" defer>
+        <link rel="stylesheet" href="css/style.css?v=0.5.15">
+        <script src="js/backgammon.js?v=0.5.15" defer>
         </script>
     </head>
     <body>
@@ -104,7 +104,7 @@ $config = require __DIR__ . '/config.php';
                 <h2>Spielzugprotokoll</h2>
                 <ol id="history"></ol>
             </section>
-            <footer>Version 0.5.14 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer>
+            <footer>Version 0.5.15 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer>
         </main>
     </body>
 </html>
