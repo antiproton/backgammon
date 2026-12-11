@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.5.21
+ * Version:           0.6.0
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -22,6 +22,69 @@
  */
 'use strict';
 const settings = document.querySelector('main').dataset;
+const languages = JSON.parse(document.getElementById('language-data').textContent);
+let language = settings.language === 'en' ? 'en' : 'de';
+const originalTexts = new WeakMap();
+const originalAttributes = new WeakMap();
+
+// Längste Textbausteine zuerst übersetzen, ohne Zahlen oder Spielzustand zu verändern.
+function translate(message) {
+    const source = String(message);
+    if (language === 'de') return source;
+    const dictionary = languages[language];
+    const keys = Object.keys(dictionary).sort((a, b) => b.length - a.length);
+    let result = '';
+    let offset = 0;
+    while (offset < source.length) {
+        const key = keys.find(item => source.startsWith(item, offset));
+        if (key) {
+            result += dictionary[key];
+            offset += key.length;
+        } else {
+            result += source[offset++];
+        }
+    }
+    return result;
+}
+function setMessage(element, message) {
+    originalTexts.set(element, String(message));
+    element.textContent = translate(message);
+}
+function setLabel(element, message) {
+    originalAttributes.set(element, message);
+    element.setAttribute('aria-label', translate(message));
+}
+const staticTextNodes = [];
+function collectStaticText() {
+    const walker = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (node.nodeValue.trim()) staticTextNodes.push([node, node.nodeValue]);
+    }
+    document.querySelectorAll('main [aria-label]').forEach(element => {
+        originalAttributes.set(element, element.getAttribute('aria-label'));
+    });
+}
+function applyLanguage() {
+    document.documentElement.lang = language;
+    staticTextNodes.forEach(([node, original]) => {
+        if (node.isConnected) node.nodeValue = translate(original);
+    });
+    document.querySelectorAll('main *').forEach(element => {
+        if (originalTexts.has(element)) element.textContent = translate(originalTexts.get(element));
+        if (originalAttributes.has(element)) element.setAttribute('aria-label', translate(originalAttributes.get(element)));
+    });
+}
+collectStaticText();
+const languageSelect = document.getElementById('language-select');
+if (languageSelect) {
+    languageSelect.value = language;
+    languageSelect.addEventListener('change', () => {
+        language = languageSelect.value === 'en' ? 'en' : 'de';
+        applyLanguage();
+    });
+}
+applyLanguage();
 const testEnabled = settings.testEnabled === '1';
 const historyEnabled = settings.historyEnabled === '1';
 document.querySelector('.test-controls').hidden = !testEnabled;
@@ -196,14 +259,14 @@ function canDouble() {
 function logEvent(message) {
     if (!historyEnabled) return;
     const entry = document.createElement('li');
-    entry.textContent = message;
+    setMessage(entry, message);
     history.append(entry);
 }
 
 function renderMatch() {
     const message = matchWinner ? name(matchWinner) + ' gewinnt das Match!' :
         (crawfordGame ? 'Crawford-Partie – keine Verdopplung' : 'Match bis ' + matchLength + ' Punkte');
-    document.getElementById('match-status').textContent = message;
+    setMessage(document.getElementById('match-status'), message);
     document.getElementById('reset').disabled = Boolean(matchWinner);
     document.getElementById('test-white').disabled = Boolean(matchWinner);
     document.getElementById('test-black').disabled = Boolean(matchWinner);
@@ -213,9 +276,9 @@ function renderMatch() {
 function renderCube() {
     renderMatch();
     document.getElementById('cube-value').textContent = cubeValue;
-    document.getElementById('cube-owner').textContent = 'Verdopplungswürfel: ' + (cubeOwner === 0 ? 'frei' : name(cubeOwner));
+    setMessage(document.getElementById('cube-owner'), 'Verdopplungswürfel: ' + (cubeOwner === 0 ? 'frei' : name(cubeOwner)));
     document.getElementById('double-offer').disabled = !canDouble();
-    document.getElementById('double-question').textContent = doublePending ? name(-player) + ': Verdopplung auf ' + (cubeValue * 2) + ' annehmen?' : '';
+    setMessage(document.getElementById('double-question'), doublePending ? name(-player) + ': Verdopplung auf ' + (cubeValue * 2) + ' annehmen?' : '');
     document.getElementById('double-accept').hidden = !doublePending;
     document.getElementById('double-decline').hidden = !doublePending;
 }
@@ -234,8 +297,8 @@ function finishGame(result) {
         renderScore();
     }
     render();
-    status.textContent = name(player) + ' gewinnt: ' + result.label + ' (' + points + ' Punkte' + (doublingEnabled ? ', Würfelwert ' + cubeValue : '') + ')' + (testMode ? ' – Test, nicht gewertet.' : '.');
-    logEvent(status.textContent);
+    setMessage(status, name(player) + ' gewinnt: ' + result.label + ' (' + points + ' Punkte' + (doublingEnabled ? ', Würfelwert ' + cubeValue : '') + ')' + (testMode ? ' – Test, nicht gewertet.' : '.'));
+    logEvent(originalTexts.get(status));
     if (matchWinner) logEvent(name(matchWinner) + ' gewinnt das Match!');
 }
 
@@ -294,7 +357,7 @@ function render(){
     if (faces) showDice();
     renderCube();
     undoButton.disabled = !undoButtonEnabled || finished || !snapshots.length;
-    activePlayer.textContent = opening ? 'Spielbeginn' : name(player) + (finished ? ' gewinnt' : awaitingFirstRoll ? ' beginnt die Partie' : ' ist am Zug');
+    setMessage(activePlayer, opening ? 'Spielbeginn' : name(player) + (finished ? ' gewinnt' : awaitingFirstRoll ? ' beginnt die Partie' : ' ist am Zug'));
     const activeStone = document.getElementById('active-stone');
     activeStone.hidden = opening;
     activeStone.classList.toggle('white', player === 1);
@@ -327,10 +390,10 @@ function next(message){
     player=-player;
     diceBox.hidden=true;
     render();
-    status.textContent = message + ' ' + name(player) + ' ist am Zug.';
+    setMessage(status, message + ' ' + name(player) + ' ist am Zug.');
     // Bei möglicher Verdopplung bleibt die Entscheidung vor dem Wurf erhalten.
     if (canDouble()) {
-        status.textContent += ' Bitte würfeln oder verdoppeln.';
+        setMessage(status, originalTexts.get(status) + ' Bitte würfeln oder verdoppeln.');
         return;
     }
     // Asynchron, damit auch mehrere blockierte Züge keinen Rekursionsstapel erzeugen.
@@ -356,7 +419,7 @@ function play(to){
         return;
     }
     render();
-    status.textContent=name(player)+' – verbleibende Augen: '+remaining.join(', ');
+    setMessage(status, name(player)+' – verbleibende Augen: '+remaining.join(', '));
 }
 function showDice(){
     diceBox.hidden=finished;
@@ -369,7 +432,7 @@ function showDice(){
 }
 // Eröffnungswurf und reguläre Würfe.
 diceBox.setAttribute('role', 'button');
-diceBox.setAttribute('aria-label', 'Würfeln');
+setLabel(diceBox, 'Würfeln');
 diceBox.addEventListener('click', () => {
     if (!rollButton.disabled) rollButton.click();
 });
@@ -390,11 +453,11 @@ rollButton.addEventListener('click', () => {
     if (opening) {
         player = faces[0] > faces[1] ? 1 : -1;
         opening = false;
-        rollButton.textContent = 'Würfeln';
+        setMessage(rollButton, 'Würfeln');
         awaitingFirstRoll = true;
         remaining = [];
         render();
-        status.textContent = name(player) + ' beginnt die Partie. Bitte auf die Würfel klicken.';
+        setMessage(status, name(player) + ' beginnt die Partie. Bitte auf die Würfel klicken.');
         return;
     }
     awaitingFirstRoll = false;
@@ -404,7 +467,7 @@ rollButton.addEventListener('click', () => {
         return;
     }
     render();
-    status.textContent = name(player) + ' – verbleibende Augen: ' + remaining.join(', ');
+    setMessage(status, name(player) + ' – verbleibende Augen: ' + remaining.join(', '));
 });
 
 // Einzelzug innerhalb des laufenden Spielzuges zurücknehmen.
@@ -416,7 +479,7 @@ undoButton.addEventListener('click', () => {
     selected = null;
     history.lastElementChild?.remove();
     render();
-    status.textContent = name(player) + ' – verbleibende Augen: ' + remaining.join(', ');
+    setMessage(status, name(player) + ' – verbleibende Augen: ' + remaining.join(', '));
 });
 
 function reset(autoOpening = true){
@@ -434,7 +497,7 @@ function reset(autoOpening = true){
     turn = 1;
     faces = [1, 1];
     history.replaceChildren();
-    rollButton.textContent = 'Eröffnungswurf';
+    setMessage(rollButton, 'Eröffnungswurf');
     state=fresh();
     player=1;
     remaining=[];
@@ -461,7 +524,7 @@ for(const p of [-1,1]){
 // Testaufstellung zum Herauswürfeln für beide Farben.
 function testHome(color) {
     if (!testEnabled || matchWinner) return;
-    if (!finished && !opening && !testMode && !window.confirm('Laufende Partie ohne Wertung abbrechen?')) return;
+    if (!finished && !opening && !testMode && !window.confirm(translate('Laufende Partie ohne Wertung abbrechen?'))) return;
     reset(false);
     testMode = true;
     crawfordGame = false;
@@ -477,15 +540,15 @@ function testHome(color) {
         state.points[24 - i] = -count;
     });
 
-    rollButton.textContent = 'Würfeln';
+    setMessage(rollButton, 'Würfeln');
     render();
-    status.textContent = 'Testmodus: ' + name(player) + ' beginnt im Heimfeld – bitte würfeln.';
+    setMessage(status, 'Testmodus: ' + name(player) + ' beginnt im Heimfeld – bitte würfeln.');
 }
 
 document.getElementById('test-white').addEventListener('click', () => testHome(1));
 document.getElementById('test-black').addEventListener('click', () => testHome(-1));
 document.getElementById('reset-score').addEventListener('click', () => {
-    if (!window.confirm('Neues Match beginnen? Der bisherige Punktestand geht verloren.')) return;
+    if (!window.confirm(translate('Neues Match beginnen? Der bisherige Punktestand geht verloren.'))) return;
     score[1] = 0;
     score[-1] = 0;
     matchWinner = 0;
@@ -500,7 +563,7 @@ document.getElementById('double-offer').addEventListener('click', () => {
     doublePending = true;
     logEvent(name(player) + ' bietet Verdopplung auf ' + (cubeValue * 2) + ' an.');
     render();
-    status.textContent = name(-player) + ' muss über die Verdopplung entscheiden.';
+    setMessage(status, name(-player) + ' muss über die Verdopplung entscheiden.');
 });
 document.getElementById('double-accept').addEventListener('click', () => {
     if (!doublePending || finished) return;
@@ -509,7 +572,7 @@ document.getElementById('double-accept').addEventListener('click', () => {
     doublePending = false;
     logEvent(name(cubeOwner) + ' nimmt an. Würfelwert: ' + cubeValue + '.');
     render();
-    status.textContent = name(player) + ' ist am Zug – bitte würfeln.';
+    setMessage(status, name(player) + ' ist am Zug – bitte würfeln.');
 });
 document.getElementById('double-decline').addEventListener('click', () => {
     if (!doublePending || finished) return;
