@@ -1,7 +1,7 @@
 /**
  * Projekt: Online-Backgammon
  * Datei: js/engine.js
- * Version: 0.8.1
+ * Version: 0.8.2
  * Ersteller: ChatGPT / Dr. R. Urban
  * Erstellt am: 11.12.2026
  * Letzte Änderung: 11.12.2026
