@@ -1,0 +1,32 @@
+<?php
+/**
+ * ============================================================
+ * Projekt:           Online-Backgammon
+ * Datei:             config.php
+ * Version:           0.5.1
+ *
+ * Ersteller:         ChatGPT / Dr. R. Urban
+ * Erstellt am:       10.12.2026
+ * Letzte Änderung:   11.12.2026
+ * Copyright:         (c) 2026 Dr. R. Urban
+ * Lizenz:            MIT
+ *
+ * Beschreibung:
+ * Zentrale Konfiguration der Spielfunktionen.
+ *
+ * Voraussetzungen:
+ * PHP >= 8.0
+ *
+ * Repository:
+ * https://github.com/antiproton/backgammon
+ * ============================================================
+ */
+declare(strict_types=1);
+
+return [
+    // Matchsystem aktivieren.
+    'match_enabled' => true,
+
+    // Verdopplungswürfel aktivieren.
+    'doubling_enabled' => true,
+];
