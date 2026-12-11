@@ -2,7 +2,7 @@
 
 English | [Deutsch](README.de.md)
 
-**Version:** 0.5.8 (local game)  
+**Version:** 0.5.9 (local game)  
 **Creators:** ChatGPT / Dr. R. Urban
 
 A web-based backgammon project built with PHP, JavaScript and CSS. Development proceeds in stages, initially running locally under XAMPP, with online multiplayer planned for a later stage.
@@ -17,7 +17,7 @@ A web-based backgammon project built with PHP, JavaScript and CSS. Development p
 2. Start Apache using XAMPP.
 3. Open `http://localhost/backgammon/` in your browser.
 
-Version 0.5.8 requires **no database**.
+Version 0.5.9 requires **no database**.
 
 ## Current features
 - Board with 24 points and standard starting position (15 checkers per color)
@@ -34,7 +34,7 @@ Player management, computer opponents, database integration, online matches and 
 ## Development roadmap
 1. **0.1.x:** Board and dice
 2. **0.2.x:** Interactive moves and rule validation
-3. **0.5.8:** Game state and match history
+3. **0.5.9:** Game state and match history
 4. **Later:** User accounts, multiplayer and computer opponents
 
 ## Security
@@ -78,3 +78,5 @@ New Game starts immediately without an abandonment confirmation. Unfinished game
 During the starting-player selection, White's die is shown on the right and Black's on the left. The first and subsequent playing rolls show both dice on the active player's side.
 
 After the first manual playing roll, the next player rolls automatically at each turn change, except when a doubling offer is available. Blocked turns are skipped automatically.
+
+The `roll_button_enabled` and `undo_button_enabled` configuration options independently control the Roll and Undo buttons. Both default to false in the supplied configuration. Clicking dice and automatic rolls remain available.
