@@ -2,11 +2,11 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.5.0
+ * Version:           0.5.1
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
- * Letzte Änderung:   10.12.2026
+ * Letzte Änderung:   11.12.2026
  * Copyright:         (c) 2026 Dr. R. Urban
  * Lizenz:            MIT
  *
@@ -21,6 +21,11 @@
  * ============================================================
  */
 'use strict';
+const settings = document.querySelector('main').dataset;
+const matchEnabled = settings.matchEnabled === '1';
+const doublingEnabled = settings.doublingEnabled === '1';
+document.querySelector('.scoreboard').hidden = !matchEnabled;
+document.querySelector('.cube-panel').hidden = !doublingEnabled;
 const initial={
     24:2,13:5,8:3,6:5,1:-2,12:-5,17:-3,19:-5
 };
@@ -174,7 +179,7 @@ function highlight(){
 }
 // Verdopplung nur vor dem Würfeln und durch den berechtigten Spieler.
 function canDouble() {
-    return !opening && !finished && !doublePending && !remaining.length && !crawfordGame &&
+    return doublingEnabled && !opening && !finished && !doublePending && !remaining.length && !crawfordGame &&
         cubeValue < 64 && (cubeOwner === 0 || cubeOwner === player);
 }
 
@@ -211,14 +216,14 @@ function finishGame(result) {
     selected = null;
     diceBox.hidden = true;
     const points = result.points * cubeValue;
-    if (!testMode) {
+    if (!testMode && matchEnabled) {
         score[player] += points;
         if (crawfordGame) crawfordUsed = true;
         if (score[player] >= matchLength) matchWinner = player;
         renderScore();
     }
     render();
-    status.textContent = name(player) + ' gewinnt: ' + result.label + ' (' + points + ' Punkte, Würfelwert ' + cubeValue + ')' + (testMode ? ' – Test, nicht gewertet.' : '.');
+    status.textContent = name(player) + ' gewinnt: ' + result.label + ' (' + points + ' Punkte' + (doublingEnabled ? ', Würfelwert ' + cubeValue : '') + ')' + (testMode ? ' – Test, nicht gewertet.' : '.');
     logEvent(status.textContent);
     if (matchWinner) logEvent(name(matchWinner) + ' gewinnt das Match!');
 }
@@ -373,7 +378,7 @@ undoButton.addEventListener('click', () => {
 
 function reset(){
     if (matchWinner) return;
-    crawfordGame = !crawfordUsed && (score[1] === matchLength - 1 || score[-1] === matchLength - 1);
+    crawfordGame = matchEnabled && doublingEnabled && !crawfordUsed && (score[1] === matchLength - 1 || score[-1] === matchLength - 1);
     cubeValue = 1;
     cubeOwner = 0;
     doublePending = false;
