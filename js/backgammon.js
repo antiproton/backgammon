@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.7.0
+ * Version:           0.7.1
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -22,7 +22,7 @@
  */
 'use strict';
 const settings = document.querySelector('main').dataset;
-const botEnabled = settings.botEnabled === '1';
+let botEnabled = settings.botEnabled === '1';
 const botColor = settings.botColor === 'white' ? 1 : -1;
 const botLevel = Math.max(1, Math.min(5, Number(settings.botLevel) || 3));
 const botDelay = Math.max(100, Number(settings.botDelay) || 700);
@@ -95,7 +95,7 @@ const historyEnabled = settings.historyEnabled === '1';
 document.querySelector('.test-controls').hidden = !testEnabled;
 document.querySelector('.history').hidden = !historyEnabled;
 const matchEnabled = settings.matchEnabled === '1';
-const doublingEnabled = settings.doublingEnabled === '1' && !botEnabled;
+let doublingEnabled = settings.doublingEnabled === '1' && !botEnabled;
 document.querySelector('.scoreboard').hidden = !matchEnabled;
 document.querySelector('.cube-panel').hidden = !doublingEnabled;
 const initial={
@@ -518,8 +518,11 @@ undoButton.addEventListener('click', () => {
 });
 
 function reset(autoOpening = true){
-    window.clearTimeout(botTimer);
     if (matchWinner) return;
+    window.clearTimeout(botTimer);
+    botEnabled = document.getElementById('bot-select').checked;
+    doublingEnabled = settings.doublingEnabled === '1' && !botEnabled;
+    document.querySelector('.cube-panel').hidden = !doublingEnabled;
     window.clearTimeout(autoRollTimer);
     autoRollTimer = null;
     crawfordGame = matchEnabled && doublingEnabled && !crawfordUsed && (score[1] === matchLength - 1 || score[-1] === matchLength - 1);
