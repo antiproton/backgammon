@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             config.php
- * Version:           0.7.7
+ * Version:           0.7.8
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -58,6 +58,8 @@ return [
     'bot_enabled' => true,
     'bot_engine' => 'internal',
     'bot_color' => 'black',
+    // Optionaler Name des menschlichen Spielers.
+    'player_name' => '',
     'bot_level' => 3,
     'bot_delay' => 2500,
 ];
