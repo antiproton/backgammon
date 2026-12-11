@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.7.2
+ * Version:           0.7.3
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -25,7 +25,7 @@ const settings = document.querySelector('main').dataset;
 let botEnabled = settings.botEnabled === '1';
 const botColor = settings.botColor === 'white' ? 1 : -1;
 const botLevel = Math.max(1, Math.min(5, Number(settings.botLevel) || 3));
-const botDelay = Math.max(100, Number(settings.botDelay) || 700);
+const botDelay = Math.max(100, Number(settings.botDelay) || 1500);
 let botTimer = null;
 const languages = JSON.parse(document.getElementById('language-data').textContent);
 let language = settings.language === 'en' ? 'en' : 'de';
