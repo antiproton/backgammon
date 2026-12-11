@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.5.3
+ * Version:           0.5.4
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -201,7 +201,7 @@ function renderMatch() {
     document.getElementById('reset').disabled = Boolean(matchWinner);
     document.getElementById('test-white').disabled = Boolean(matchWinner);
     document.getElementById('test-black').disabled = Boolean(matchWinner);
-    document.getElementById('match-length').disabled = Boolean(score[1] || score[-1] || (!opening && !testMode));
+    document.getElementById('match-length').disabled = Boolean(score[1] || score[-1] || (!opening && !testMode && turn > 1));
 }
 
 function renderCube() {
@@ -285,13 +285,7 @@ function render(){
     diceBox.classList.toggle('rollable', !rollButton.disabled);
     diceBox.setAttribute('aria-disabled', String(rollButton.disabled));
     diceBox.tabIndex = rollButton.disabled ? -1 : 0;
-    if (!rollButton.disabled) {
-        dice.forEach(die => {
-            die.replaceChildren();
-            die.textContent = '–';
-            die.setAttribute('aria-label', 'Würfel bereit');
-        });
-    }
+    if (faces) showDice();
     renderCube();
     undoButton.disabled = finished || !snapshots.length;
     activePlayer.textContent = opening ? 'Spielbeginn' : name(player) + (finished ? ' gewinnt' : ' ist am Zug');
@@ -346,7 +340,7 @@ function play(to){
     status.textContent=name(player)+' – verbleibende Augen: '+remaining.join(', ');
 }
 function showDice(){
-    diceBox.hidden=false;
+    diceBox.hidden=finished;
     dice.forEach((e,i)=>{
         e.replaceChildren();const layouts=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];for(const pos of layouts[faces[i]]){
             const pip=document.createElement('span');pip.className='pip';pip.style.gridRow=String(Math.ceil(pos/3));pip.style.gridColumn=String((pos-1)%3+1);e.append(pip);
@@ -368,14 +362,12 @@ diceBox.addEventListener('keydown', ev => {
 });
 rollButton.addEventListener('click', () => {
     if (finished || doublePending || remaining.length) return;
-    faces = [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
+    do {
+        faces = [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
+    } while (opening && faces[0] === faces[1]);
     showDice();
+    const wasOpening = opening;
     if (opening) {
-        if (faces[0] === faces[1]) {
-            render();
-            status.textContent = 'Eröffnungswurf: Gleichstand (' + faces[0] + '). Bitte erneut würfeln.';
-            return;
-        }
         player = faces[0] > faces[1] ? 1 : -1;
         opening = false;
         rollButton.textContent = 'Würfeln';
@@ -386,7 +378,7 @@ rollButton.addEventListener('click', () => {
         return;
     }
     render();
-    status.textContent = name(player) + ' – verbleibende Augen: ' + remaining.join(', ');
+    status.textContent = (wasOpening ? 'Eröffnungswurf: Weiß ' + faces[0] + ', Schwarz ' + faces[1] + '. ' + name(player) + ' beginnt. ' : name(player) + ' – ') + 'Verbleibende Augen: ' + remaining.join(', ');
 });
 
 // Einzelzug innerhalb des laufenden Spielzuges zurücknehmen.
@@ -401,7 +393,7 @@ undoButton.addEventListener('click', () => {
     status.textContent = name(player) + ' – verbleibende Augen: ' + remaining.join(', ');
 });
 
-function reset(){
+function reset(autoOpening = true){
     if (matchWinner) return;
     crawfordGame = matchEnabled && doublingEnabled && !crawfordUsed && (score[1] === matchLength - 1 || score[-1] === matchLength - 1);
     cubeValue = 1;
@@ -411,7 +403,7 @@ function reset(){
     opening = true;
     snapshots = [];
     turn = 1;
-    faces = null;
+    faces = [1, 1];
     history.replaceChildren();
     rollButton.textContent = 'Eröffnungswurf';
     state=fresh();
@@ -421,7 +413,9 @@ function reset(){
     finished=false;
     diceBox.hidden=true;
     render();
-    status.textContent='Bitte Eröffnungswurf durchführen (erster Würfel Weiß, zweiter Schwarz).';
+    if (autoOpening) {
+        rollButton.click();
+    }
 }
 for(const p of [-1,1]){
     const e=document.getElementById('off-'+p);
@@ -439,7 +433,7 @@ for(const p of [-1,1]){
 function testHome(color) {
     if (!testEnabled || matchWinner) return;
     if (!finished && !opening && !testMode && !window.confirm('Laufende Partie ohne Wertung abbrechen?')) return;
-    reset();
+    reset(false);
     testMode = true;
     crawfordGame = false;
     opening = false;
