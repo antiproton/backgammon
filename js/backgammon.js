@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.8.0
+ * Version:           0.8.1
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -538,7 +538,7 @@ undoButton.addEventListener('click', () => {
 function reset(autoOpening = true){
     if (matchWinner) return;
     window.clearTimeout(botTimer);
-    const mode = document.getElementById('bot-select').value;
+    const mode = (document.querySelector('input[name="game-mode"]:checked')?.value || 'human');
     botEnabled = mode !== 'human';
     bothBots = mode === 'both';
     doublingEnabled = settings.doublingEnabled === '1' && !botEnabled;
@@ -671,7 +671,7 @@ function saveGame() {
             cubeOwner, doublePending, matchLength, matchWinner, crawfordUsed,
             crawfordGame, botEnabled, language, botColor,
             bothBots,
-            botSelected: document.getElementById('bot-select').value,
+            botSelected: (document.querySelector('input[name="game-mode"]:checked')?.value || 'human'),
             autoRoll: autoRollTimer !== null,
             status: originalTexts.get(status) || status.textContent,
             history: Array.from(history.children, entry => originalTexts.get(entry) || entry.textContent)
@@ -709,7 +709,10 @@ function restoreGame() {
         doublingEnabled = settings.doublingEnabled === '1' && !botEnabled;
         document.querySelector('.cube-panel').hidden = !doublingEnabled;
         bothBots = saved.bothBots === true;
-        document.getElementById('bot-select').value = typeof saved.botSelected === 'string' ? saved.botSelected : (saved.botSelected ? 'bot' : 'human');
+        const restoredMode = typeof saved.botSelected === 'string' ? saved.botSelected : (saved.botSelected ? 'bot' : 'human');
+        document.querySelectorAll('input[name="game-mode"]').forEach(input => {
+            input.checked = input.value === restoredMode;
+        });
         document.getElementById('match-length').value = matchLength;
         if (languageSelect) languageSelect.value = language;
         applyLanguage();
