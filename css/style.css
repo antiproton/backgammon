@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             css/style.css
- * Version:           0.5.13
+ * Version:           0.5.14
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -563,4 +563,20 @@ button:disabled {
 }
 footer {
     margin-top: 16px;
+}
+
+/* Matte Spielsteine mit dezenter abgeschrägter Kante. */
+.stone, .turn-stone, .off-checker {
+    box-shadow: 0 2px 3px #0006, inset 0 0 0 2px #ffffff18, inset 0 -2px 3px #0003;
+    border: 1px solid #0004;
+}
+.stone.white, .turn-stone.white, .off-checker.white {
+    background: radial-gradient(circle at 35% 25%, #f5eedb, #e5dbc2 75%, #c8bda4);
+    border-color: #bdb298;
+    box-shadow: 0 2px 3px #0004, inset 0 0 0 2px #fff5, inset 0 -2px 3px #8e806544;
+}
+.stone.black, .turn-stone.black, .off-checker.black {
+    background: radial-gradient(circle at 35% 25%, #414443, #303332 75%, #202322);
+    border-color: #171918;
+    box-shadow: 0 2px 3px #0008, inset 0 0 0 2px #ffffff18, inset 0 -2px 3px #0005;
 }
