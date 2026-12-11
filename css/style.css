@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             css/style.css
- * Version:           0.7.6
+ * Version:           0.7.7
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -728,4 +728,22 @@ body.background-4 {
 }
 .turn-status-frame [hidden] {
     display: none;
+}
+
+/* Getrennte Rahmen für die beiden Steinablagen. */
+.tray {
+    gap: 6px;
+}
+.tray .off-zone {
+    box-sizing: border-box;
+    min-width: 0;
+    border: 1px solid #d5a477;
+    border-radius: 3px;
+    padding: 5px 3px;
+    background: #48230f33;
+    box-shadow: inset 0 0 0 1px #48230f66;
+    overflow-wrap: anywhere;
+}
+.tray .off-zone.destination {
+    background-color: #70bd6533;
 }
