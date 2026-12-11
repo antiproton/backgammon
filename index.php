@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             index.php
- * Version:           0.7.2
+ * Version:           0.7.3
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -39,13 +39,13 @@ $languages = [
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Online-Backgammon</title>
-        <link rel="stylesheet" href="css/style.css?v=0.7.2">
-        <script src="js/engine.js?v=0.7.2" defer></script>
-        <script src="js/backgammon.js?v=0.7.2" defer>
+        <link rel="stylesheet" href="css/style.css?v=0.7.3">
+        <script src="js/engine.js?v=0.7.3" defer></script>
+        <script src="js/backgammon.js?v=0.7.3" defer>
         </script>
     </head>
     <body class="background-<?= $backgroundColor ?>">
-        <main data-bot-enabled="<?= !empty($config['bot_enabled']) ? '1' : '0' ?>" data-bot-color="<?= ($config['bot_color'] ?? 'black') === 'white' ? 'white' : 'black' ?>" data-bot-level="<?= (int) ($config['bot_level'] ?? 3) ?>" data-bot-delay="<?= (int) ($config['bot_delay'] ?? 700) ?>" data-language="<?= $language ?>" data-roll-button-enabled="<?= ($config['roll_button_enabled'] ?? true) ? '1' : '0' ?>" data-undo-button-enabled="<?= ($config['undo_button_enabled'] ?? true) ? '1' : '0' ?>" data-test-enabled="<?= $config['test_enabled'] ? '1' : '0' ?>" data-history-enabled="<?= $config['history_enabled'] ? '1' : '0' ?>" data-match-enabled="<?= $config['match_enabled'] ? '1' : '0' ?>" data-doubling-enabled="<?= $config['doubling_enabled'] ? '1' : '0' ?>">
+        <main data-bot-enabled="<?= !empty($config['bot_enabled']) ? '1' : '0' ?>" data-bot-color="<?= ($config['bot_color'] ?? 'black') === 'white' ? 'white' : 'black' ?>" data-bot-level="<?= (int) ($config['bot_level'] ?? 3) ?>" data-bot-delay="<?= (int) ($config['bot_delay'] ?? 1500) ?>" data-language="<?= $language ?>" data-roll-button-enabled="<?= ($config['roll_button_enabled'] ?? true) ? '1' : '0' ?>" data-undo-button-enabled="<?= ($config['undo_button_enabled'] ?? true) ? '1' : '0' ?>" data-test-enabled="<?= $config['test_enabled'] ? '1' : '0' ?>" data-history-enabled="<?= $config['history_enabled'] ? '1' : '0' ?>" data-match-enabled="<?= $config['match_enabled'] ? '1' : '0' ?>" data-doubling-enabled="<?= $config['doubling_enabled'] ? '1' : '0' ?>">
             <?php if ($config['title_enabled'] ?? true): ?>
                 <header>
                     <h1>Backgammon</h1>
@@ -121,7 +121,7 @@ $languages = [
                 <h2>Spielzugprotokoll</h2>
                 <ol id="history"></ol>
             </section>
-            <footer>Version 0.7.2 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer>
+            <footer>Version 0.7.3 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer>
         </main>
         <script id="language-data" type="application/json"><?= json_encode($languages, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
     </body>
