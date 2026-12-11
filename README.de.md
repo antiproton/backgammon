@@ -2,7 +2,7 @@
 
 [English](README.md) | Deutsch
 
-**Version:** 0.5.5 (lokales Spiel)  
+**Version:** 0.5.6 (lokales Spiel)  
 **Ersteller:** ChatGPT / Dr. R. Urban
 
 Ein webbasiertes Backgammon-Projekt mit PHP, JavaScript und CSS. Die Entwicklung erfolgt schrittweise, zunächst lokal unter XAMPP, später mit Online-Mehrspielermodus.
@@ -17,7 +17,7 @@ Ein webbasiertes Backgammon-Projekt mit PHP, JavaScript und CSS. Die Entwicklung
 2. Apache über XAMPP starten.
 3. Im Browser `http://localhost/backgammon/` aufrufen.
 
-Für Version 0.5.5 wird **keine Datenbank** benötigt.
+Für Version 0.5.6 wird **keine Datenbank** benötigt.
 
 ## Bereits enthalten
 - Brett mit 24 Points und regulärer Startaufstellung (je 15 Steine pro Farbe)
@@ -36,7 +36,7 @@ Spielerverwaltung, Computerspieler, Datenbankanbindung, Online-Partien und Verdo
 ## Entwicklungsplan
 1. **0.1.x:** Spielfeld und Würfel
 2. **0.2.x:** Interaktive Züge und Regelprüfung
-3. **0.5.5:** Spielzustand und Partieverlauf
+3. **0.5.6:** Spielzustand und Partieverlauf
 4. **Später:** Benutzer, Mehrspielerbetrieb und Computergegner
 
 ## Sicherheit
@@ -72,3 +72,5 @@ Ein Klick auf einen der beiden Würfel löst einen zulässigen Würfelwurf aus. 
 Neue Partien starten automatisch mit dem Eröffnungswurf. Gleichstände werden wiederholt. Der höhere Wurf beginnt mit beiden Augen. Zwischen den Zügen bleiben die Würfelaugen sichtbar.
 
 Neue Partie startet unmittelbar ohne Abbruchabfrage. Unvollendete Partien werden nicht gewertet.
+
+Während des Eröffnungszuges erscheint der weiße Würfel rechts und der schwarze links. Danach erscheinen beide Würfel auf der Seite des aktiven Spielers.
