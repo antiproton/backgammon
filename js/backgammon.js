@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.5.7
+ * Version:           0.5.8
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -37,6 +37,7 @@ const board=document.getElementById('board'), diceBox=document.getElementById('d
 let state, player, remaining, selected, finished, faces;
 let opening, snapshots, turn;
 let awaitingFirstRoll = false;
+let autoRollTimer = null;
 const score = { 1: 0, '-1': 0 };
 let testMode = false;
 let cubeValue = 1;
@@ -320,7 +321,17 @@ function next(message){
     player=-player;
     diceBox.hidden=true;
     render();
-    status.textContent=message+' '+name(player)+' ist am Zug – bitte würfeln.';
+    status.textContent = message + ' ' + name(player) + ' ist am Zug.';
+    // Bei möglicher Verdopplung bleibt die Entscheidung vor dem Wurf erhalten.
+    if (canDouble()) {
+        status.textContent += ' Bitte würfeln oder verdoppeln.';
+        return;
+    }
+    // Asynchron, damit auch mehrere blockierte Züge keinen Rekursionsstapel erzeugen.
+    autoRollTimer = window.setTimeout(() => {
+        autoRollTimer = null;
+        if (!finished && !doublePending && !remaining.length) rollButton.click();
+    }, 0);
 }
 function play(to){
     const m=legal().find(m=>m.from===selected&&m.to===to);
@@ -363,6 +374,8 @@ diceBox.addEventListener('keydown', ev => {
     }
 });
 rollButton.addEventListener('click', () => {
+    window.clearTimeout(autoRollTimer);
+    autoRollTimer = null;
     if (finished || doublePending || remaining.length) return;
     do {
         faces = [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
@@ -402,6 +415,8 @@ undoButton.addEventListener('click', () => {
 
 function reset(autoOpening = true){
     if (matchWinner) return;
+    window.clearTimeout(autoRollTimer);
+    autoRollTimer = null;
     crawfordGame = matchEnabled && doublingEnabled && !crawfordUsed && (score[1] === matchLength - 1 || score[-1] === matchLength - 1);
     cubeValue = 1;
     cubeOwner = 0;
