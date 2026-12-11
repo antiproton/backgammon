@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             css/style.css
- * Version:           0.7.1
+ * Version:           0.7.2
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -665,4 +665,16 @@ body.background-4 {
 .bot-option input {
     flex-shrink: 0;
     margin: 0;
+}
+
+/* Computerfarbe in der linken Ablage kennzeichnen. */
+.computer-label {
+    font-size: clamp(10px, 1.3vw, 14px);
+    font-weight: bold;
+}
+.computer-label[hidden] {
+    display: none;
+}
+.turn-panel {
+    padding-top: 38px;
 }
