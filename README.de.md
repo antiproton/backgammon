@@ -1,5 +1,14 @@
 # Online-Backgammon
 
+## Online spielen
+
+Das Projekt steht online unter folgender Adresse zur Verfügung:
+
+**[http://backgammon.netreal.de/](http://backgammon.netreal.de/)**
+
+Über diesen Link kann Backgammon direkt im Browser gespielt werden.
+
+
 [English](README.md) | Deutsch
 
 **Version:** 0.9.0 (lokales Spiel)  
