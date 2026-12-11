@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             css/style.css
- * Version:           0.5.17
+ * Version:           0.5.18
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -606,4 +606,18 @@ footer {
 }
 .bar {
     box-shadow: inset 2px 0 2px #e4a36a44, inset -2px 0 3px #32180e88;
+}
+
+/* Auswählbare Hintergrundfarben der Seite. */
+body.background-1 {
+    background: #064d00;
+}
+body.background-2 {
+    background: #201b18;
+}
+body.background-3 {
+    background: #142b45;
+}
+body.background-4 {
+    background: #303030;
 }
