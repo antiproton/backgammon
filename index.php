@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             index.php
- * Version:           0.7.5
+ * Version:           0.7.6
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -39,9 +39,9 @@ $languages = [
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Online-Backgammon</title>
-        <link rel="stylesheet" href="css/style.css?v=0.7.5">
-        <script src="js/engine.js?v=0.7.5" defer></script>
-        <script src="js/backgammon.js?v=0.7.5" defer>
+        <link rel="stylesheet" href="css/style.css?v=0.7.6">
+        <script src="js/engine.js?v=0.7.6" defer></script>
+        <script src="js/backgammon.js?v=0.7.6" defer>
         </script>
     </head>
     <body class="background-<?= $backgroundColor ?>">
@@ -102,10 +102,12 @@ $languages = [
                 <aside class="turn-panel">
                     <button id="reset">Neue Partie</button>
                     <label class="bot-option"><input type="checkbox" id="bot-select" <?= !empty($config['bot_enabled']) ? 'checked' : '' ?>> <span>Gegen einen Computer spielen</span></label>
-                    <span>Am Zug</span>
-                    <div id="active-stone" class="turn-stone" hidden></div>
-                    <p id="active-player" aria-live="polite">Spielbeginn</p>
-                    <p id="opening-hint" hidden>Bitte auf die Würfel klicken.</p>
+                    <div class="turn-status-frame">
+                        <span>Am Zug</span>
+                        <div id="active-stone" class="turn-stone" hidden></div>
+                        <p id="active-player" aria-live="polite">Spielbeginn</p>
+                        <p id="opening-hint" hidden>Bitte auf die Würfel klicken.</p>
+                    </div>
                 </aside>
             </div>
             <section class="controls">
@@ -121,7 +123,7 @@ $languages = [
                 <h2>Spielzugprotokoll</h2>
                 <ol id="history"></ol>
             </section>
-            <footer>Version 0.7.5 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer>
+            <footer>Version 0.7.6 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer>
         </main>
         <script id="language-data" type="application/json"><?= json_encode($languages, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
     </body>
