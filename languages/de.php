@@ -2,7 +2,7 @@
 /**
  * Projekt: Online-Backgammon
  * Datei: languages/de.php
- * Version: 0.6.0
+ * Version: 0.7.0
  * Ersteller: ChatGPT / Dr. R. Urban
  * Erstellt am: 11.12.2026
  * Letzte Änderung: 11.12.2026
@@ -79,4 +79,5 @@ return [
     ' ist am Zug – bitte würfeln.' => ' ist am Zug – bitte würfeln.',
     ' lehnt die Verdopplung ab.' => ' lehnt die Verdopplung ab.',
     'Verdopplung abgelehnt' => 'Verdopplung abgelehnt',
+    'Computer berechnet den Zug.' => 'Computer berechnet den Zug.',
 ];
