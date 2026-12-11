@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             index.php
- * Version:           0.5.20
+ * Version:           0.5.21
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -34,8 +34,8 @@ if (!in_array($backgroundColor, [1, 2, 3, 4], true)) {
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Online-Backgammon</title>
-        <link rel="stylesheet" href="css/style.css?v=0.5.20">
-        <script src="js/backgammon.js?v=0.5.20" defer>
+        <link rel="stylesheet" href="css/style.css?v=0.5.21">
+        <script src="js/backgammon.js?v=0.5.21" defer>
         </script>
     </head>
     <body class="background-<?= $backgroundColor ?>">
@@ -93,6 +93,7 @@ if (!in_array($backgroundColor, [1, 2, 3, 4], true)) {
                     <span>Am Zug</span>
                     <div id="active-stone" class="turn-stone" hidden></div>
                     <p id="active-player" aria-live="polite">Spielbeginn</p>
+                    <p id="opening-hint" hidden>Bitte auf die Würfel klicken.</p>
                 </aside>
             </div>
             <section class="controls">
@@ -108,7 +109,7 @@ if (!in_array($backgroundColor, [1, 2, 3, 4], true)) {
                 <h2>Spielzugprotokoll</h2>
                 <ol id="history"></ol>
             </section>
-            <footer>Version 0.5.20 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer>
+            <footer>Version 0.5.21 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer>
         </main>
     </body>
 </html>
