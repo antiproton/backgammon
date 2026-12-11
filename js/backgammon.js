@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.8.2
+ * Version:           0.9.0
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -414,7 +414,7 @@ function scheduleBot() {
         }
         const allowed = legal();
         const candidates = sequences(state, player, remaining).filter(seq => allowed.some(m => m.from === seq[0].from && m.to === seq[0].to && m.d === seq[0].d));
-        const plan = window.BackgammonEngine.choose(state, player, candidates, apply, botLevel);
+        const plan = window.BackgammonEngine.choose(state, player, candidates, apply, Math.max(1, Math.min(5, Number(player === 1 ? settings.botLevelWhite : settings.botLevelBlack) || botLevel)), sequences);
         if (!plan || !plan.length) return;
         selected = plan[0].from;
         play(plan[0].to, true, plan[0].d);
