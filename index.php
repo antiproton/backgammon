@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             index.php
- * Version:           0.7.7
+ * Version:           0.7.8
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -39,13 +39,13 @@ $languages = [
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Online-Backgammon</title>
-        <link rel="stylesheet" href="css/style.css?v=0.7.7">
-        <script src="js/engine.js?v=0.7.7" defer></script>
-        <script src="js/backgammon.js?v=0.7.7" defer>
+        <link rel="stylesheet" href="css/style.css?v=0.7.8">
+        <script src="js/engine.js?v=0.7.8" defer></script>
+        <script src="js/backgammon.js?v=0.7.8" defer>
         </script>
     </head>
     <body class="background-<?= $backgroundColor ?>">
-        <main data-bot-enabled="<?= !empty($config['bot_enabled']) ? '1' : '0' ?>" data-bot-color="<?= ($config['bot_color'] ?? 'black') === 'white' ? 'white' : 'black' ?>" data-bot-level="<?= (int) ($config['bot_level'] ?? 3) ?>" data-bot-delay="<?= (int) ($config['bot_delay'] ?? 2500) ?>" data-language="<?= $language ?>" data-roll-button-enabled="<?= ($config['roll_button_enabled'] ?? true) ? '1' : '0' ?>" data-undo-button-enabled="<?= ($config['undo_button_enabled'] ?? true) ? '1' : '0' ?>" data-test-enabled="<?= $config['test_enabled'] ? '1' : '0' ?>" data-history-enabled="<?= $config['history_enabled'] ? '1' : '0' ?>" data-match-enabled="<?= $config['match_enabled'] ? '1' : '0' ?>" data-doubling-enabled="<?= $config['doubling_enabled'] ? '1' : '0' ?>">
+        <main data-player-name="<?= htmlspecialchars((string) ($config['player_name'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" data-bot-enabled="<?= !empty($config['bot_enabled']) ? '1' : '0' ?>" data-bot-color="<?= ($config['bot_color'] ?? 'black') === 'white' ? 'white' : 'black' ?>" data-bot-level="<?= (int) ($config['bot_level'] ?? 3) ?>" data-bot-delay="<?= (int) ($config['bot_delay'] ?? 2500) ?>" data-language="<?= $language ?>" data-roll-button-enabled="<?= ($config['roll_button_enabled'] ?? true) ? '1' : '0' ?>" data-undo-button-enabled="<?= ($config['undo_button_enabled'] ?? true) ? '1' : '0' ?>" data-test-enabled="<?= $config['test_enabled'] ? '1' : '0' ?>" data-history-enabled="<?= $config['history_enabled'] ? '1' : '0' ?>" data-match-enabled="<?= $config['match_enabled'] ? '1' : '0' ?>" data-doubling-enabled="<?= $config['doubling_enabled'] ? '1' : '0' ?>">
             <?php if ($config['title_enabled'] ?? true): ?>
                 <header>
                     <h1>Backgammon</h1>
@@ -83,12 +83,14 @@ $languages = [
                     <div class="off-zone" id="off--1">
                         <span>Schwarz</span>
                         <span class="computer-label" id="computer-black" hidden>Computer</span>
+                        <span class="computer-label" id="human-black">Spieler</span>
                         <div class="off-stones" aria-hidden="true"></div>
                         <span class="off-count">0 / 15</span>
                     </div>
                     <div class="off-zone" id="off-1">
                         <span>Weiß</span>
                         <span class="computer-label" id="computer-white" hidden>Computer</span>
+                        <span class="computer-label" id="human-white">Spieler</span>
                         <div class="off-stones" aria-hidden="true"></div>
                         <span class="off-count">0 / 15</span>
                     </div>
@@ -123,7 +125,7 @@ $languages = [
                 <h2>Spielzugprotokoll</h2>
                 <ol id="history"></ol>
             </section>
-            <footer>Version 0.7.7 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer>
+            <footer>Version 0.7.8 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer>
         </main>
         <script id="language-data" type="application/json"><?= json_encode($languages, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
     </body>
