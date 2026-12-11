@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             css/style.css
- * Version:           0.7.5
+ * Version:           0.7.6
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -704,4 +704,28 @@ body.background-4 {
 }
 .bot-option span {
     min-width: 0;
+}
+
+/* Gemeinsamer Rahmen für die Anzeige des aktiven Spielers. */
+.turn-status-frame {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #d5a477;
+    border-radius: 3px;
+    padding: 8px 3px;
+    background: #48230f33;
+    box-shadow: inset 0 0 0 1px #48230f66;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+.turn-status-frame #active-player {
+    margin: 0;
+}
+.turn-status-frame [hidden] {
+    display: none;
 }
