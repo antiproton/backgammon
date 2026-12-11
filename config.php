@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             config.php
- * Version:           0.5.8
+ * Version:           0.5.9
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -35,4 +35,10 @@ return [
 
     // Spielzugprotokoll aktivieren.
     'history_enabled' => false,
+
+    // Schaltfläche Würfeln anzeigen.
+    'roll_button_enabled' => false,
+
+    // Schaltfläche Rückgängig aktivieren.
+    'undo_button_enabled' => false,
 ];
