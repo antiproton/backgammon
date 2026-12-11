@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             config.php
- * Version:           0.6.0
+ * Version:           0.7.0
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -53,4 +53,11 @@ return [
 
     // Sprachumschalter anzeigen.
     'language_switch_enabled' => true,
+
+    // Computergegner (Verdopplung im Bot-Modus vorerst deaktiviert).
+    'bot_enabled' => true,
+    'bot_engine' => 'internal',
+    'bot_color' => 'black',
+    'bot_level' => 3,
+    'bot_delay' => 700,
 ];
