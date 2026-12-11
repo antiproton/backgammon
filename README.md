@@ -1,5 +1,14 @@
 # Online Backgammon
 
+## Play online
+
+The project is publicly hosted at:
+
+**[http://backgammon.netreal.de/](http://backgammon.netreal.de/)**
+
+Open the link to play Backgammon directly in your browser.
+
+
 English | [Deutsch](README.de.md)
 
 **Version:** 0.9.0 (local game)  
