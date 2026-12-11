@@ -2,7 +2,7 @@
 /**
  * Projekt: Online-Backgammon
  * Datei: languages/de.php
- * Version: 0.7.8
+ * Version: 0.7.9
  * Ersteller: ChatGPT / Dr. R. Urban
  * Erstellt am: 11.12.2026
  * Letzte Änderung: 11.12.2026
