@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             index.php
- * Version:           0.7.0
+ * Version:           0.7.1
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -39,9 +39,9 @@ $languages = [
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Online-Backgammon</title>
-        <link rel="stylesheet" href="css/style.css?v=0.7.0">
-        <script src="js/engine.js?v=0.7.0" defer></script>
-        <script src="js/backgammon.js?v=0.7.0" defer>
+        <link rel="stylesheet" href="css/style.css?v=0.7.1">
+        <script src="js/engine.js?v=0.7.1" defer></script>
+        <script src="js/backgammon.js?v=0.7.1" defer>
         </script>
     </head>
     <body class="background-<?= $backgroundColor ?>">
@@ -99,6 +99,7 @@ $languages = [
                 </div>
                 <aside class="turn-panel">
                     <button id="reset">Neue Partie</button>
+                    <label class="bot-option"><input type="checkbox" id="bot-select" <?= !empty($config['bot_enabled']) ? 'checked' : '' ?>> <span>Gegen Computer spielen</span></label>
                     <span>Am Zug</span>
                     <div id="active-stone" class="turn-stone" hidden></div>
                     <p id="active-player" aria-live="polite">Spielbeginn</p>
@@ -118,7 +119,7 @@ $languages = [
                 <h2>Spielzugprotokoll</h2>
                 <ol id="history"></ol>
             </section>
-            <footer>Version 0.7.0 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer>
+            <footer>Version 0.7.1 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer>
         </main>
         <script id="language-data" type="application/json"><?= json_encode($languages, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
     </body>
