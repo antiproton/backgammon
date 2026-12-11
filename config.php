@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             config.php
- * Version:           0.5.21
+ * Version:           0.6.0
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -47,4 +47,10 @@ return [
 
     // Hintergrundfarbe: 1 = Grün, 2 = Braun, 3 = Blau, 4 = Anthrazit.
     'background_color' => 1,
+
+    // Sprache: de = Deutsch, en = Englisch.
+    'language' => 'de',
+
+    // Sprachumschalter anzeigen.
+    'language_switch_enabled' => true,
 ];
