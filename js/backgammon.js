@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.5.19
+ * Version:           0.5.20
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -393,7 +393,7 @@ rollButton.addEventListener('click', () => {
         awaitingFirstRoll = true;
         remaining = [];
         render();
-        status.textContent = 'Eröffnungswurf: Weiß ' + faces[0] + ', Schwarz ' + faces[1] + '. ' + name(player) + ' beginnt die Partie – bitte würfeln.';
+        status.textContent = name(player) + ' beginnt die Partie. Bitte auf die Würfel klicken.';
         return;
     }
     awaitingFirstRoll = false;
