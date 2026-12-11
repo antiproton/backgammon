@@ -2,7 +2,7 @@
 /**
  * Projekt: Online-Backgammon
  * Datei: languages/en.php
- * Version: 0.7.1
+ * Version: 0.7.2
  * Ersteller: ChatGPT / Dr. R. Urban
  * Erstellt am: 11.12.2026
  * Letzte Änderung: 11.12.2026
@@ -80,5 +80,6 @@ return [
     ' lehnt die Verdopplung ab.' => ' declines the double.',
     'Verdopplung abgelehnt' => 'Double declined',
     'Computer berechnet den Zug.' => 'Computer is calculating its move.',
-    'Gegen Computer spielen' => 'Play against computer',
+    'Gegen einen Computer spielen' => 'Play against computer',
+    'Computer' => 'Computer',
 ];
