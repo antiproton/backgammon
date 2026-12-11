@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             index.php
- * Version:           0.5.10
+ * Version:           0.5.11
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -30,15 +30,15 @@ $config = require __DIR__ . '/config.php';
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Online-Backgammon</title>
-        <link rel="stylesheet" href="css/style.css?v=0.5.10">
-        <script src="js/backgammon.js?v=0.5.10" defer>
+        <link rel="stylesheet" href="css/style.css?v=0.5.11">
+        <script src="js/backgammon.js?v=0.5.11" defer>
         </script>
     </head>
     <body>
         <main data-roll-button-enabled="<?= ($config['roll_button_enabled'] ?? true) ? '1' : '0' ?>" data-undo-button-enabled="<?= ($config['undo_button_enabled'] ?? true) ? '1' : '0' ?>" data-test-enabled="<?= $config['test_enabled'] ? '1' : '0' ?>" data-history-enabled="<?= $config['history_enabled'] ? '1' : '0' ?>" data-match-enabled="<?= $config['match_enabled'] ? '1' : '0' ?>" data-doubling-enabled="<?= $config['doubling_enabled'] ? '1' : '0' ?>">
             <header>
                 <h1>Backgammon</h1>
-                <p>Version 0.5.10 · Lokales Spiel</p>
+                <p>Version 0.5.11 · Lokales Spiel</p>
             </header>
             <section class="scoreboard" aria-label="Punktestand">
                 <span>Weiß: <strong id="score-white">0</strong></span>
