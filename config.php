@@ -25,14 +25,14 @@ declare(strict_types=1);
 
 return [
     // Matchsystem aktivieren.
-    'match_enabled' => true,
+    'match_enabled' => false,
 
     // Verdopplungswürfel aktivieren.
-    'doubling_enabled' => true,
+    'doubling_enabled' => false,
 
     // Testmodus aktivieren.
-    'test_enabled' => true,
+    'test_enabled' => false,
 
     // Spielzugprotokoll aktivieren.
-    'history_enabled' => true,
+    'history_enabled' => false,
 ];
