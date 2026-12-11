@@ -2,7 +2,7 @@
 
 [English](README.md) | Deutsch
 
-**Version:** 0.6.0 (lokales Spiel)  
+**Version:** 0.7.0 (lokales Spiel)  
 **Ersteller:** ChatGPT / Dr. R. Urban
 
 Ein webbasiertes Backgammon-Projekt mit PHP, JavaScript und CSS. Die Entwicklung erfolgt schrittweise, zunächst lokal unter XAMPP, später mit Online-Mehrspielermodus.
@@ -17,7 +17,7 @@ Ein webbasiertes Backgammon-Projekt mit PHP, JavaScript und CSS. Die Entwicklung
 2. Apache über XAMPP starten.
 3. Im Browser `http://localhost/backgammon/` aufrufen.
 
-Für Version 0.6.0 wird **keine Datenbank** benötigt.
+Für Version 0.7.0 wird **keine Datenbank** benötigt.
 
 ## Bereits enthalten
 - Brett mit 24 Points und regulärer Startaufstellung (je 15 Steine pro Farbe)
@@ -36,7 +36,7 @@ Spielerverwaltung, Computerspieler, Datenbankanbindung, Online-Partien und Verdo
 ## Entwicklungsplan
 1. **0.1.x:** Spielfeld und Würfel
 2. **0.2.x:** Interaktive Züge und Regelprüfung
-3. **0.6.0:** Spielzustand und Partieverlauf
+3. **0.7.0:** Spielzustand und Partieverlauf
 4. **Später:** Benutzer, Mehrspielerbetrieb und Computergegner
 
 ## Sicherheit
@@ -103,3 +103,6 @@ Der Hinweis zum Würfelklick erscheint bis zum ersten Spielwurf zusätzlich unte
 
 ## Sprachen
 `language` in config.php auf `de` oder `en` setzen. `language_switch_enabled` erlaubt den Wechsel während der Partie ohne Neustart. Die Sprachdateien liegen unter languages/de.php und languages/en.php.
+
+## Computergegner
+Interne heuristische Engine in js/engine.js. Einstellungen: bot_enabled, bot_color, bot_level (1–5), bot_delay. Verdopplung im Bot-Modus vorerst deaktiviert. Spielstärke noch nicht vermessen.
