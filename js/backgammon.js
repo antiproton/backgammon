@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.6.0
+ * Version:           0.7.0
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -22,6 +22,11 @@
  */
 'use strict';
 const settings = document.querySelector('main').dataset;
+const botEnabled = settings.botEnabled === '1';
+const botColor = settings.botColor === 'white' ? 1 : -1;
+const botLevel = Math.max(1, Math.min(5, Number(settings.botLevel) || 3));
+const botDelay = Math.max(100, Number(settings.botDelay) || 700);
+let botTimer = null;
 const languages = JSON.parse(document.getElementById('language-data').textContent);
 let language = settings.language === 'en' ? 'en' : 'de';
 const originalTexts = new WeakMap();
@@ -90,7 +95,7 @@ const historyEnabled = settings.historyEnabled === '1';
 document.querySelector('.test-controls').hidden = !testEnabled;
 document.querySelector('.history').hidden = !historyEnabled;
 const matchEnabled = settings.matchEnabled === '1';
-const doublingEnabled = settings.doublingEnabled === '1';
+const doublingEnabled = settings.doublingEnabled === '1' && !botEnabled;
 document.querySelector('.scoreboard').hidden = !matchEnabled;
 document.querySelector('.cube-panel').hidden = !doublingEnabled;
 const initial={
@@ -213,7 +218,7 @@ function legal(){
 function stone(p,from,enabled){
     const e=document.createElement('div');
     e.className='stone '+(p===1?'white':'black');
-    if(enabled){
+    if(enabled && !isBotTurn()){
         e.draggable=true;
         e.addEventListener('dragstart',ev=>{
             selected=from;ev.dataTransfer.setData('text/plain',String(from));ev.dataTransfer.effectAllowed='move';highlight();
@@ -363,7 +368,7 @@ function render(){
     activeStone.classList.toggle('white', player === 1);
     activeStone.classList.toggle('black', player === -1);
     syncActiveStoneSize();
-    document.getElementById('opening-hint').hidden = !awaitingFirstRoll || finished;
+    document.getElementById('opening-hint').hidden = !awaitingFirstRoll || finished || isBotTurn();
     const splitOpeningDice = !testMode && (opening || awaitingFirstRoll);
     diceBox.classList.toggle('left', !splitOpeningDice && player === -1);
     diceBox.classList.toggle('opening', splitOpeningDice);
@@ -372,7 +377,29 @@ function render(){
         die.classList.toggle('used', !rollButton.disabled && !opening && Boolean(used) && remaining.length > 0 || rollButton.disabled && !opening && Boolean(used));
     });
 }
+function isBotTurn() {
+    return botEnabled && !testMode && !opening && player === botColor && !finished;
+}
+function scheduleBot() {
+    window.clearTimeout(botTimer);
+    if (!isBotTurn()) return;
+    setMessage(status, 'Computer berechnet den Zug.');
+    botTimer = window.setTimeout(() => {
+        if (!isBotTurn()) return;
+        if (!remaining.length) {
+            rollButton.click();
+            return;
+        }
+        const allowed = legal();
+        const candidates = sequences(state, player, remaining).filter(seq => allowed.some(m => m.from === seq[0].from && m.to === seq[0].to && m.d === seq[0].d));
+        const plan = window.BackgammonEngine.choose(state, player, candidates, apply, botLevel);
+        if (!plan || !plan.length) return;
+        selected = plan[0].from;
+        play(plan[0].to, true, plan[0].d);
+    }, botDelay);
+}
 function choose(n){
+    if (isBotTurn()) return;
     if(finished||!remaining.length)return;
     if(selected!==null&&legal().some(m=>m.from===selected&&m.to===n)){
         play(n);
@@ -391,6 +418,10 @@ function next(message){
     diceBox.hidden=true;
     render();
     setMessage(status, message + ' ' + name(player) + ' ist am Zug.');
+    if (isBotTurn()) {
+        scheduleBot();
+        return;
+    }
     // Bei möglicher Verdopplung bleibt die Entscheidung vor dem Wurf erhalten.
     if (canDouble()) {
         setMessage(status, originalTexts.get(status) + ' Bitte würfeln oder verdoppeln.');
@@ -402,8 +433,9 @@ function next(message){
         if (!finished && !doublePending && !remaining.length) rollButton.click();
     }, 0);
 }
-function play(to){
-    const m=legal().find(m=>m.from===selected&&m.to===to);
+function play(to, computer = false, die = null){
+    if (isBotTurn() && !computer) return;
+    const m=legal().find(m=>m.from===selected&&m.to===to&&(die === null || m.d === die));
     if(!m)return;
     snapshots.push({ state, remaining: remaining.slice() });
     logEvent('Zug ' + turn + ' · ' + name(player) + ' · ' + m.d + ' Augen · ' + m.from + ' → ' + (m.to === 'off' ? 'Ablage' : m.to));
@@ -420,6 +452,7 @@ function play(to){
     }
     render();
     setMessage(status, name(player)+' – verbleibende Augen: '+remaining.join(', '));
+    scheduleBot();
 }
 function showDice(){
     diceBox.hidden=finished;
@@ -434,7 +467,7 @@ function showDice(){
 diceBox.setAttribute('role', 'button');
 setLabel(diceBox, 'Würfeln');
 diceBox.addEventListener('click', () => {
-    if (!rollButton.disabled) rollButton.click();
+    if (!rollButton.disabled && !isBotTurn()) rollButton.click();
 });
 diceBox.addEventListener('keydown', ev => {
     if (ev.key === 'Enter' || ev.key === ' ') {
@@ -458,6 +491,7 @@ rollButton.addEventListener('click', () => {
         remaining = [];
         render();
         setMessage(status, name(player) + ' beginnt die Partie. Bitte auf die Würfel klicken.');
+        scheduleBot();
         return;
     }
     awaitingFirstRoll = false;
@@ -468,11 +502,12 @@ rollButton.addEventListener('click', () => {
     }
     render();
     setMessage(status, name(player) + ' – verbleibende Augen: ' + remaining.join(', '));
+    scheduleBot();
 });
 
 // Einzelzug innerhalb des laufenden Spielzuges zurücknehmen.
 undoButton.addEventListener('click', () => {
-    if (!undoButtonEnabled || !snapshots.length || finished) return;
+    if (isBotTurn() || !undoButtonEnabled || !snapshots.length || finished) return;
     const previous = snapshots.pop();
     state = previous.state;
     remaining = previous.remaining;
@@ -483,6 +518,7 @@ undoButton.addEventListener('click', () => {
 });
 
 function reset(autoOpening = true){
+    window.clearTimeout(botTimer);
     if (matchWinner) return;
     window.clearTimeout(autoRollTimer);
     autoRollTimer = null;
