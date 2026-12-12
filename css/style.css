@@ -844,3 +844,21 @@ body.background-4 {
     flex-shrink: 0;
     accent-color: #28643d;
 }
+
+/* Getrennte Spielstärke für beide Farben. */
+.turn-panel .bot-strength {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    border: 1px solid #d5a477;
+    border-radius: 3px;
+    padding: 5px 3px;
+    background: #48230f33;
+    box-shadow: inset 0 0 0 1px #48230f66;
+    font-size: clamp(10px, 1.3vw, 13px);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.bot-strength label { display: flex; flex-direction: column; gap: 3px; text-align: left; }
+.bot-strength select { box-sizing: border-box; width: 100%; min-width: 0; font-size: inherit; color: white; background: #754422; border: 1px solid #d5a477; border-radius: 3px; padding: 3px 1px; }
