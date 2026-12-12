@@ -4,7 +4,7 @@
 
 The project is publicly hosted at:
 
-**[http://backgammon.netreal.de/](http://backgammon.netreal.de/)**
+**[https://netreal.de/backgammon/](https://netreal.de/backgammon/)**
 
 Open the link to play Backgammon directly in your browser.
 
