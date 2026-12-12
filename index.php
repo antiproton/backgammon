@@ -39,9 +39,9 @@ $languages = [
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Online-Backgammon</title>
-        <link rel="stylesheet" href="css/style.css?v=0.9.0-dev.27">
-        <script src="js/engine.js?v=0.9.0-dev.27" defer></script>
-        <script src="js/backgammon.js?v=0.9.0-dev.27" defer>
+        <link rel="stylesheet" href="css/style.css?v=0.9.0-dev.28">
+        <script src="js/engine.js?v=0.9.0-dev.28" defer></script>
+        <script src="js/backgammon.js?v=0.9.0-dev.28" defer>
         </script>
     </head>
     <body class="background-<?= $backgroundColor ?>">
@@ -104,8 +104,7 @@ $languages = [
                 <aside class="turn-panel">
                     <button id="reset">Neue Partie</button>
                     <div class="bot-option mode-options" id="bot-select" role="group" aria-label="Spielmodus">
-                        <label><input type="radio" name="game-mode" value="human" <?= empty($config['bot_enabled']) ? 'checked' : '' ?>> <span>vs. Mensch</span></label>
-                        <label><input type="radio" name="game-mode" value="bot" <?= !empty($config['bot_enabled']) ? 'checked' : '' ?>> <span>vs. Bot</span></label>
+                        <label><input type="radio" name="game-mode" value="bot" checked> <span>vs. Bot</span></label>
                         <label><input type="radio" name="game-mode" value="both"> <span>Bot vs. Bot</span></label>
                     </div>
                     <div class="turn-status-frame">
@@ -130,7 +129,7 @@ $languages = [
                 <ol id="history"></ol>
             </section>
             <p style="text-align:center"><a href="turnier.php" style="color:inherit">Backgammon-Turnier</a></p>
-            <footer>Version 0.9.0-dev.27 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer>
+            <footer>Version 0.9.0-dev.28 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer>
         </main>
         <script id="language-data" type="application/json"><?= json_encode($languages, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
     </body>
