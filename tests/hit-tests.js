@@ -94,7 +94,48 @@ const cases=[
  ['Pasch über vier Teilzüge',position({20:1,4:-1}),4,1],
  ['Einsetzen von der Bar',position({24:-1},1),24,11],
  ['Zwei Steine auf der Bar',position({24:-1},2),24,11],
- ['Ohne Kontakt',position({4:1,20:-1}),20,0]
+ ['Ohne Kontakt',position({4:1,20:-1}),20,0],
+ ['Bar und Treffer nach Eintritt',position({20:-1},1),20,null],
+ ['Zwei Bar-Steine, Eintritt blockiert',position({24:-2,23:-2,22:-2,21:-2,20:-1},2),20,null],
+ ['Mehrere Angreifer',position({15:1,12:1,8:-1}),8,null]
 ];
-function run(){const body=document.getElementById('results');body.replaceChildren();let passed=0,total=0;for(const [name,s,t,expected] of cases){const actual=probability(s,1,t);const symmetric=probability(mirror(s),-1,25-t);for(const [label,value,want] of [[name,actual,expected],[name+' (gespiegelt)',symmetric,expected]]){total++;if(value===want)passed++;const tr=document.createElement('tr');for(const v of [label,want+'/36',value+'/36',value===want?'OK':'FEHLER']){const td=document.createElement('td');td.textContent=v;tr.append(td);}body.append(tr);}}document.getElementById('status').textContent=passed+' / '+total+' bestanden';}
+function heuristic(state,attacker,i){const p=-attacker;const d=p===1?i:25-i;
+let direct = 0;
+                    const opponentBar = state.bar[-p];
+                    const open = j => j >= 1 && j <= 24 && state.points[j] * p < 2;
+                    if (opponentBar) {
+                        const distance = d;
+                        if (distance <= 6) direct |= 1 << distance;
+                    } else {
+                        for (let step = 1; step <= 6; step++) {
+                            const j = i - p * step;
+                            if (j >= 1 && j <= 24 && state.points[j] * p < 0) direct |= 1 << step;
+                        }
+                    }
+                    let hits = 0;
+                    for (let a = 1; a <= 6; a++) {
+                        for (let b = a; b <= 6; b++) {
+                            let hit = Boolean(direct & ((1 << a) | (1 << b)));
+                            if (!hit && !opponentBar) {
+                                const distance = a + b;
+                                const j = i - p * distance;
+                                hit = j >= 1 && j <= 24 && state.points[j] * p < 0 &&
+                                    (open(i - p * a) || open(i - p * b));
+                                if (!hit && a === b) {
+                                    for (let n = 3; n <= 4; n++) {
+                                        const origin = i - p * n * a;
+                                        if (origin < 1 || origin > 24 || state.points[origin] * p >= 0) continue;
+                                        let clear = true;
+                                        for (let k = 1; k < n; k++) if (!open(i - p * k * a)) clear = false;
+                                        if (clear) hit = true;
+                                    }
+                                }
+                            }
+                            if (hit) hits += a === b ? 1 : 2;
+                        }
+                    }
+                    
+return hits;
+}
+function run(){const body=document.getElementById('results');body.replaceChildren();let passed=0,total=0;for(const [name,s,t,expected] of cases){const actual=probability(s,1,t);const symmetric=probability(mirror(s),-1,25-t);for(const [label,value,want,h] of [[name,actual,expected,heuristic(s,1,t)],[name+' (gespiegelt)',symmetric,expected,heuristic(mirror(s),-1,25-t)]]){if(want!==null){total++;if(value===want)passed++;}const tr=document.createElement('tr');for(const v of [label,want===null?'–':want+'/36',value+'/36',want===null?'Vergleich':value===want?'OK':'FEHLER',h+'/36',((h-value)*100/36).toFixed(2)+' Pp.']){const td=document.createElement('td');td.textContent=v;tr.append(td);}body.append(tr);}}document.getElementById('status').textContent=passed+' / '+total+' Referenztests bestanden; zusätzliche Vergleichsfälle ohne Sollwert';}
 document.getElementById('run').onclick=run;
