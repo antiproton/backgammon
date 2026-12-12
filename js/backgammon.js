@@ -42,7 +42,7 @@ let soundEnabled = true;
 try { soundEnabled = localStorage.getItem(soundKey) !== '0'; } catch (_) {}
 let audioContext = null;
 const soundLabel = document.createElement('label');
-soundLabel.style.cssText = 'display:block;text-align:center;padding:6px;border:1px solid currentColor;border-radius:4px';
+soundLabel.className = 'sound-option';
 const soundCheckbox = document.createElement('input');
 soundCheckbox.type = 'checkbox';
 soundCheckbox.checked = soundEnabled;
