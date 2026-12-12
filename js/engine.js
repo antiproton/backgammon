@@ -16,41 +16,54 @@ window.BackgammonEngine = {
         let bar=state.bar[attacker];
         const targets=points.reduce((mask,v,i)=>v===-attacker?mask|(1<<i):mask,0);
         if(!targets)return hits;
-        for(let a=1;a<=6;a++)for(let b=a;b<=6;b++){
-            let best=-1,high=0,mask=0;
-            function visit(na,nb,depth,first,seen){
-                let moved=false;
-                function play(d,ra,rb){
-                    function step(from,to){
-                        moved=true;
-                        const captured=to!==0&&points[to]===-attacker;
-                        if(from===0)bar--;else points[from]-=attacker;
-                        if(to!==0)points[to]=captured?attacker:points[to]+attacker;
-                        visit(ra,rb,depth+1,depth?first:d,seen|(captured?(1<<to)&targets:0));
-                        if(to!==0)points[to]=captured?-attacker:points[to]-attacker;
-                        if(from===0)bar++;else points[from]+=attacker;
-                    }
-                    if(bar){
-                        const to=attacker===1?25-d:d;
-                        if(points[to]*attacker>=-1)step(0,to);
-                        return;
-                    }
-                    let far=0;
-                    for(let i=1;i<=24;i++)if(points[i]*attacker>0)far=Math.max(far,attacker===1?i:25-i);
-                    for(let i=1;i<=24;i++)if(points[i]*attacker>0){
-                        const to=i-attacker*d;
-                        if(to>=1&&to<=24){if(points[to]*attacker>=-1)step(i,to);}
-                        else if(far<=6){const dist=attacker===1?i:25-i;if(d===dist||(d>dist&&dist===far))step(i,0);}
-                    }
-                }
-                if(na)play(a,na-1,nb);
-                if(nb)play(b,na,nb-1);
-                if(!moved){
-                    const h=depth===1?first:0;
-                    if(depth>best||(depth===best&&h>high)){best=depth;high=h;mask=seen;}
-                    else if(depth===best&&h===high)mask|=seen;
-                }
+        let a,b,best,high,mask;
+        function leaf(depth,first,seen){
+            const h=depth===1?first:0;
+            if(depth>best||(depth===best&&h>high)){best=depth;high=h;mask=seen;}
+            else if(depth===best&&h===high)mask|=seen;
+        }
+        function step(from,to,d,ra,rb,depth,first,seen){
+            const captured=to!==0&&points[to]===-attacker;
+            if(from===0)bar--;else points[from]-=attacker;
+            if(to!==0)points[to]=captured?attacker:points[to]+attacker;
+            visit(ra,rb,depth+1,depth?first:d,seen|(captured?(1<<to)&targets:0));
+            if(to!==0)points[to]=captured?-attacker:points[to]-attacker;
+            if(from===0)bar++;else points[from]+=attacker;
+        }
+        function play(d,ra,rb,depth,first,seen,far){
+            if(bar){
+                const to=attacker===1?25-d:d;
+                if(points[to]*attacker< -1)return false;
+                step(0,to,d,ra,rb,depth,first,seen);return true;
             }
+            let moved=false;
+            for(let dist=1;dist<=far;dist++){
+                const i=attacker===1?dist:25-dist;
+                if(points[i]*attacker<=0)continue;
+                const to=i-attacker*d;
+                if(to>=1&&to<=24){
+                    if(points[to]*attacker< -1)continue;
+                    step(i,to,d,ra,rb,depth,first,seen);
+                }else{
+                    if(far>6||!(d===dist||(d>dist&&dist===far)))continue;
+                    step(i,0,d,ra,rb,depth,first,seen);
+                }
+                moved=true;
+            }
+            return moved;
+        }
+        function visit(na,nb,depth,first,seen){
+            if(!na&&!nb){leaf(depth,first,seen);return;}
+            let far=0;
+            if(!bar)for(let dist=24;dist>=1;dist--){
+                if(points[attacker===1?dist:25-dist]*attacker>0){far=dist;break;}
+            }
+            const ma=na?play(a,na-1,nb,depth,first,seen,far):false;
+            const mb=nb?play(b,na,nb-1,depth,first,seen,far):false;
+            if(!ma&&!mb)leaf(depth,first,seen);
+        }
+        for(a=1;a<=6;a++)for(b=a;b<=6;b++){
+            best=-1;high=0;mask=0;
             visit(a===b?4:1,a===b?0:1,0,0,0);
             for(let i=1;i<=24;i++)if(mask&(1<<i))hits[i]+=a===b?1:2;
         }
