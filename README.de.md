@@ -4,7 +4,7 @@
 
 Das Projekt steht online unter folgender Adresse zur Verfügung:
 
-**[http://backgammon.netreal.de/](http://backgammon.netreal.de/)**
+**[https://netreal.de/backgammon/](https://netreal.de/backgammon/)**
 
 Über diesen Link kann Backgammon direkt im Browser gespielt werden.
 
