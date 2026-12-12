@@ -6,7 +6,7 @@
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
- * Letzte Änderung:   11.12.2026
+ * Letzte Änderung:   12.12.2026
  * Copyright:         (c) 2026 Dr. R. Urban
  * Lizenz:            MIT
  *
@@ -31,6 +31,33 @@ const botColor = settings.botColor === 'white' ? 1 : -1;
 const botLevel = Math.max(1, Math.min(5, Number(settings.botLevel) || 3));
 const botDelay = Math.max(100, Number(settings.botDelay) || 2500);
 let botTimer = null;
+let botsPaused = false;
+const pauseButton = document.createElement('button');
+pauseButton.type = 'button';
+pauseButton.id = 'bot-pause';
+pauseButton.hidden = true;
+document.getElementById('bot-select').after(pauseButton);
+function renderBotPause() {
+    pauseButton.hidden = !bothBots || testMode || finished;
+    pauseButton.textContent = botsPaused ? (language === 'en' ? 'Resume' : 'Fortsetzen') : (language === 'en' ? 'Pause' : 'Pause');
+}
+function pauseBots() {
+    botsPaused = true;
+    window.clearTimeout(botTimer);
+    botTimer = null;
+    window.clearTimeout(autoRollTimer);
+    autoRollTimer = null;
+    renderBotPause();
+    setMessage(status, language === 'en' ? 'Bots paused.' : 'Bots pausiert.');
+}
+pauseButton.addEventListener('click', () => {
+    if (!bothBots || testMode || finished) return;
+    if (!botsPaused) { pauseBots(); return; }
+    botsPaused = false;
+    renderBotPause();
+    if (opening) rollButton.click();
+    else scheduleBot();
+});
 const languages = JSON.parse(document.getElementById('language-data').textContent);
 let language = settings.language === 'en' ? 'en' : 'de';
 const originalTexts = new WeakMap();
@@ -91,6 +118,8 @@ if (languageSelect) {
     languageSelect.addEventListener('change', () => {
         language = languageSelect.value === 'en' ? 'en' : 'de';
         applyLanguage();
+        renderBotPause();
+        if (botsPaused && bothBots && !finished && !testMode) pauseBots();
     });
 }
 applyLanguage();
@@ -312,6 +341,7 @@ function finishGame(result) {
 }
 
 function render(){
+    renderBotPause();
     // Schrift des aktiven Spielers in der linken Ablage hervorheben.
     for (const color of [-1, 1]) {
         document.getElementById('off-' + color).classList.toggle('active-turn', !opening && !finished && player === color);
@@ -404,10 +434,11 @@ function isBotTurn() {
 }
 function scheduleBot() {
     window.clearTimeout(botTimer);
-    if (!isBotTurn()) return;
+    if (!isBotTurn() || (bothBots && botsPaused)) return;
     setMessage(status, 'Computer berechnet den Zug.');
     botTimer = window.setTimeout(() => {
-        if (!isBotTurn()) return;
+        botTimer = null;
+        if (!isBotTurn() || (bothBots && botsPaused)) return;
         if (!remaining.length) {
             rollButton.click();
             return;
@@ -500,7 +531,7 @@ diceBox.addEventListener('keydown', ev => {
 rollButton.addEventListener('click', () => {
     window.clearTimeout(autoRollTimer);
     autoRollTimer = null;
-    if (finished || doublePending || remaining.length) return;
+    if (finished || doublePending || remaining.length || (bothBots && botsPaused && !testMode)) return;
     do {
         faces = [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
     } while (opening && faces[0] === faces[1]);
@@ -545,6 +576,7 @@ function reset(autoOpening = true){
     const mode = (document.querySelector('input[name="game-mode"]:checked')?.value || 'human');
     botEnabled = mode !== 'human';
     bothBots = mode === 'both';
+    botsPaused = false;
     doublingEnabled = settings.doublingEnabled === '1' && !botEnabled;
     document.querySelector('.cube-panel').hidden = !doublingEnabled;
     window.clearTimeout(autoRollTimer);
@@ -726,7 +758,8 @@ function restoreGame() {
         render();
         setMessage(rollButton, opening ? 'Eröffnungswurf' : 'Würfeln');
         setMessage(status, saved.status);
-        if (isBotTurn()) scheduleBot();
+        if (bothBots && !finished && !testMode) pauseBots();
+        else if (isBotTurn()) scheduleBot();
         else if (saved.autoRoll && !finished && !doublePending && !remaining.length) {
             autoRollTimer = window.setTimeout(() => {
                 autoRollTimer = null;
@@ -745,6 +778,10 @@ document.getElementById('bot-select').addEventListener('change', saveGame);
 window.addEventListener('pagehide', saveGame);
 const boardSizeObserver = new ResizeObserver(syncActiveStoneSize);
 boardSizeObserver.observe(document.getElementById('board'));
-if (!restoreGame()) reset();
+if (!restoreGame()) {
+    const mode = document.querySelector('input[name="game-mode"]:checked')?.value;
+    reset(mode !== 'both');
+    if (bothBots) pauseBots();
+}
 persistenceObserver.observe(document.querySelector('main'), {childList: true, subtree: true, characterData: true});
 saveGame();
