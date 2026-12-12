@@ -37,6 +37,60 @@ pauseButton.type = 'button';
 pauseButton.id = 'bot-pause';
 pauseButton.hidden = true;
 document.getElementById('bot-select').after(pauseButton);
+const soundKey = 'backgammon:sound:' + location.pathname;
+let soundEnabled = true;
+try { soundEnabled = localStorage.getItem(soundKey) !== '0'; } catch (_) {}
+let audioContext = null;
+const soundLabel = document.createElement('label');
+soundLabel.style.cssText = 'display:block;text-align:center;padding:6px;border:1px solid currentColor;border-radius:4px';
+const soundCheckbox = document.createElement('input');
+soundCheckbox.type = 'checkbox';
+soundCheckbox.checked = soundEnabled;
+soundLabel.append(soundCheckbox, ' Sound');
+pauseButton.after(soundLabel);
+function unlockSound() {
+    if (!soundEnabled) return;
+    try {
+        const Audio = window.AudioContext || window.webkitAudioContext;
+        if (!Audio) return;
+        if (!audioContext) audioContext = new Audio();
+        if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+    } catch (_) {}
+}
+document.addEventListener('pointerdown', unlockSound, true);
+document.addEventListener('keydown', unlockSound, true);
+soundCheckbox.addEventListener('change', () => {
+    soundEnabled = soundCheckbox.checked;
+    try { localStorage.setItem(soundKey, soundEnabled ? '1' : '0'); } catch (_) {}
+    if (soundEnabled) unlockSound();
+    else if (audioContext) audioContext.suspend().catch(() => {});
+});
+function playSound(kind) {
+    if (!soundEnabled || !audioContext || audioContext.state !== 'running') return;
+    try {
+        const ctx = audioContext;
+        const start = ctx.currentTime;
+        const hits = kind === 'dice' ? [0, .045, .095, .16, .23] : [0];
+        hits.forEach((offset, i) => {
+            const t = start + offset;
+            const duration = kind === 'dice' ? .045 : .075;
+            const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duration), ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let j = 0; j < data.length; j++) data[j] = (Math.random() * 2 - 1) * Math.exp(-7 * j / data.length);
+            const source = ctx.createBufferSource();
+            source.buffer = buffer;
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = kind === 'dice' ? 1400 + i * 230 : 650;
+            filter.Q.value = 0.8;
+            const gain = ctx.createGain();
+            gain.gain.value = kind === 'dice' ? .18 : .23;
+            source.connect(filter).connect(gain).connect(ctx.destination);
+            source.start(t);
+        });
+    } catch (_) {}
+}
+
 function renderBotPause() {
     pauseButton.hidden = !bothBots || testMode || finished;
     pauseButton.textContent = botsPaused ? (language === 'en' ? 'Resume' : 'Fortsetzen') : (language === 'en' ? 'Pause' : 'Pause');
@@ -490,6 +544,7 @@ function play(to, computer = false, die = null){
     if (isBotTurn() && !computer) return;
     const m=legal().find(m=>m.from===selected&&m.to===to&&(die === null || m.d === die));
     if(!m)return;
+    playSound('move');
     snapshots.push({ state, remaining: remaining.slice() });
     logEvent('Zug ' + turn + ' · ' + name(player) + ' · ' + m.d + ' Augen · ' + m.from + ' → ' + (m.to === 'off' ? 'Ablage' : m.to));
     state=apply(state,player,m);
@@ -535,6 +590,7 @@ rollButton.addEventListener('click', () => {
     do {
         faces = [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
     } while (opening && faces[0] === faces[1]);
+    playSound('dice');
     showDice();
     if (opening) {
         player = faces[0] > faces[1] ? 1 : -1;
