@@ -1,7 +1,7 @@
 self.window = self;
 importScripts('../reference/engine-dev.21.js');
 const oldEngine=BackgammonEngine;
-importScripts('engine.js?v=0.9.0-dev.23');
+importScripts('engine.js?v=0.9.0-dev.24');
 const engines=[oldEngine,BackgammonEngine];
 let ms=[0,0],calls=[0,0];
 const initial={
@@ -103,7 +103,7 @@ function tick(){
  const plan=engines[side].choose(state,player,candidates,apply,cfg.levels[side],sequences);
  ms[side]+=performance.now()-start;calls[side]++;
  for(const m of plan||[])state=apply(state,player,m);
- if(state.off[player]===15){const points=resultOf(state,player).points;stats[side][points-1]++;count++;postMessage({count,stats,ms,calls,cache:engines[1].cacheStats()});if(count>=cfg.games){running=false;postMessage({done:true});return;}newGame();}
+ if(state.off[player]===15){const points=resultOf(state,player).points;stats[side][points-1]++;count++;postMessage({count,stats,ms,calls});if(count>=cfg.games){running=false;postMessage({done:true});return;}newGame();}
  else {player=-player;if(++turns>10000)throw Error('Zuglimit erreicht');}
  setTimeout(tick,0);
  }catch(e){running=false;postMessage({error:String(e)});}
