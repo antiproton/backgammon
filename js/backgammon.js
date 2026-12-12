@@ -22,7 +22,7 @@
  */
 'use strict';
 const settings = document.querySelector('main').dataset;
-let botEnabled = settings.botEnabled === '1';
+let botEnabled = true;
 let bothBots = false;
 function computerColor(color) {
     return botEnabled && (bothBots || botColor === color);
@@ -688,8 +688,8 @@ undoButton.addEventListener('click', () => {
 function reset(autoOpening = true){
     if (matchWinner) return;
     window.clearTimeout(botTimer);
-    const mode = (document.querySelector('input[name="game-mode"]:checked')?.value || 'human');
-    botEnabled = mode !== 'human';
+    const mode = (document.querySelector('input[name="game-mode"]:checked')?.value || 'bot');
+    botEnabled = true;
     bothBots = mode === 'both';
     botsPaused = false;
     doublingEnabled = settings.doublingEnabled === '1' && !botEnabled;
@@ -822,7 +822,7 @@ function saveGame() {
             cubeOwner, doublePending, matchLength, matchWinner, crawfordUsed,
             crawfordGame, botEnabled, language, botColor,
             bothBots, botsPaused,
-            botSelected: (document.querySelector('input[name="game-mode"]:checked')?.value || 'human'),
+            botSelected: (document.querySelector('input[name="game-mode"]:checked')?.value || 'bot'),
             autoRoll: autoRollTimer !== null,
             status: originalTexts.get(status) || status.textContent,
             history: Array.from(history.children, entry => originalTexts.get(entry) || entry.textContent)
@@ -850,6 +850,8 @@ function restoreGame() {
             !Array.isArray(saved.snapshots) || !saved.snapshots.every(s => validPosition(s.state) && validDice(s.remaining)) ||
             !Array.isArray(saved.history) || !saved.score ||
             saved.botColor !== botColor) return false;
+        // Alte Mensch-gegen-Mensch-Spielstände nicht als Bot-Partien fortsetzen.
+        if (saved.botSelected === 'human' || saved.botSelected === false || saved.botEnabled === false) return false;
         ({state, player, remaining, selected, finished, faces, opening,
             snapshots, turn, awaitingFirstRoll, testMode, cubeValue, cubeOwner,
             doublePending, matchLength, matchWinner, crawfordUsed, crawfordGame,
@@ -860,7 +862,7 @@ function restoreGame() {
         doublingEnabled = settings.doublingEnabled === '1' && !botEnabled;
         document.querySelector('.cube-panel').hidden = !doublingEnabled;
         bothBots = saved.bothBots === true;
-        const restoredMode = typeof saved.botSelected === 'string' ? saved.botSelected : (saved.botSelected ? 'bot' : 'human');
+        const restoredMode = saved.botSelected === 'both' ? 'both' : 'bot';
         document.querySelectorAll('input[name="game-mode"]').forEach(input => {
             input.checked = input.value === restoredMode;
         });
@@ -893,14 +895,14 @@ document.getElementById('bot-select').addEventListener('change', () => {
     const mode = document.querySelector('input[name="game-mode"]:checked')?.value;
     if (botsPaused && !finished && !testMode && !doublePending) {
         bothBots = mode === 'both';
-        botEnabled = mode !== 'human';
+        botEnabled = true;
         if (botEnabled) doublingEnabled = false;
         document.querySelector('.cube-panel').hidden = !doublingEnabled;
         selected = null;
         render();
         setMessage(status, language === 'en' ? 'Game paused.' : 'Partie pausiert.');
     } else if (!finished && !testMode) {
-        const currentMode = bothBots ? 'both' : botEnabled ? 'bot' : 'human';
+        const currentMode = bothBots ? 'both' : 'bot';
         document.querySelectorAll('input[name="game-mode"]').forEach(input => {
             input.checked = input.value === currentMode;
         });
