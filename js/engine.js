@@ -12,6 +12,7 @@
 'use strict';
 window.BackgammonEngine = {
     evaluate(state, player, level) {
+        level = Math.min(5, level);
         if (state.off[player] === 15) return 100000;
         if (state.off[-player] === 15) return -100000;
         const occupied = p => state.points.map((n, i) => n * p > 0 ? i : 0).filter(Boolean);
@@ -113,7 +114,7 @@ window.BackgammonEngine = {
             return best.sequence;
         }
         // Begrenzte Kandidatenauswahl; gegnerische Würfe gewichtet auswerten.
-        const shortlist = ranked.slice(0, level === 5 ? 5 : 3);
+        const shortlist = ranked.slice(0, ({4: 3, 5: 5, 6: 10, 7: 20}[level] || 3));
         const rolls = [];
         for (let a = 1; a <= 6; a++) {
             for (let b = a; b <= 6; b++) {
