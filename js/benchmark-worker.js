@@ -1,7 +1,7 @@
 self.window = self;
 importScripts('../reference/engine-dev.21.js');
 const oldEngine=BackgammonEngine;
-importScripts('engine.js?v=0.9.0-dev.24');
+importScripts('engine.js?v=0.9.0-dev.25');
 const engines=[oldEngine,BackgammonEngine];
 let ms=[0,0],calls=[0,0];
 const initial={
