@@ -28,7 +28,7 @@ function computerColor(color) {
     return botEnabled && (bothBots || botColor === color);
 }
 const botColor = settings.botColor === 'white' ? 1 : -1;
-const botLevel = Math.max(1, Math.min(5, Number(settings.botLevel) || 3));
+const botLevel = Math.max(1, Math.min(7, Number(settings.botLevel) || 3));
 const botDelay = Math.max(100, Number(settings.botDelay) || 2500);
 let botTimer = null;
 let botsPaused = false;
@@ -513,7 +513,7 @@ function scheduleBot() {
         }
         const allowed = legal();
         const candidates = sequences(state, player, remaining).filter(seq => allowed.some(m => m.from === seq[0].from && m.to === seq[0].to && m.d === seq[0].d));
-        const plan = window.BackgammonEngine.choose(state, player, candidates, apply, Math.max(1, Math.min(5, Number(player === 1 ? settings.botLevelWhite : settings.botLevelBlack) || botLevel)), sequences);
+        const plan = window.BackgammonEngine.choose(state, player, candidates, apply, Math.max(1, Math.min(7, Number(player === 1 ? settings.botLevelWhite : settings.botLevelBlack) || botLevel)), sequences);
         if (!plan || !plan.length) return;
         selected = plan[0].from;
         play(plan[0].to, true, plan[0].d);
