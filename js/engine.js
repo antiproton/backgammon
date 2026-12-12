@@ -12,57 +12,46 @@
 'use strict';
 window.BackgammonEngine = {
     barHitCounts(state, attacker) {
-function moves(s,p,d){
-    const out=[], sources=s.bar[p]?['bar']:Array.from({
-        length:24
-    },(_,i)=>i+1).filter(i=>s.points[i]*p>0);
-    const home=!s.bar[p]&&s.points.every((v,i)=>v*p<=0||(p===1?i<=6:i>=19));
-    for(const from of sources){
-        const to=from==='bar'?(p===1?25-d:d):from-p*d;
-        if(to>=1&&to<=24){
-            if(s.points[to]*p>=-1)out.push({
-                from,to,d
-            });
-        }
-        else if(home&&from!=='bar'){
-            const distance=p===1?from:25-from;
-            const farther=s.points.some((v,i)=>v*p>0&&(p===1?i>from:i<from));
-            if(d===distance||(d>distance&&!farther))out.push({
-                from,to:'off',d
-            });
-        }
-    }
-    return out;
-}
-
-        const s={points:state.points.slice(),bar:{...state.bar},off:{...state.off}};
-        const hits=Array(25).fill(0);
-        const targets=state.points.reduce((mask,v,i)=>v===-attacker?mask|(1<<i):mask,0);
+        const points=state.points.slice(), hits=Array(25).fill(0);
+        let bar=state.bar[attacker];
+        const targets=points.reduce((mask,v,i)=>v===-attacker?mask|(1<<i):mask,0);
         if(!targets)return hits;
         for(let a=1;a<=6;a++)for(let b=a;b<=6;b++){
             let best=-1,high=0,mask=0;
-            function visit(ds,depth,first,seen){
+            function visit(na,nb,depth,first,seen){
                 let moved=false;
-                for(const d of new Set(ds))for(const m of moves(s,attacker,d)){
-                    moved=true;
-                    const from=m.from,to=m.to;
-                    const captured=to!=='off'&&s.points[to]===-attacker;
-                    if(from==='bar')s.bar[attacker]--;else s.points[from]-=attacker;
-                    if(to==='off')s.off[attacker]++;
-                    else {if(captured){s.points[to]=0;s.bar[-attacker]++;}s.points[to]+=attacker;}
-                    const rest=ds.slice();rest.splice(rest.indexOf(d),1);
-                    visit(rest,depth+1,depth?first:d,seen|(captured?(1<<to)&targets:0));
-                    if(to==='off')s.off[attacker]--;
-                    else {s.points[to]-=attacker;if(captured){s.points[to]=-attacker;s.bar[-attacker]--;}}
-                    if(from==='bar')s.bar[attacker]++;else s.points[from]+=attacker;
+                function play(d,ra,rb){
+                    function step(from,to){
+                        moved=true;
+                        const captured=to!==0&&points[to]===-attacker;
+                        if(from===0)bar--;else points[from]-=attacker;
+                        if(to!==0)points[to]=captured?attacker:points[to]+attacker;
+                        visit(ra,rb,depth+1,depth?first:d,seen|(captured?(1<<to)&targets:0));
+                        if(to!==0)points[to]=captured?-attacker:points[to]-attacker;
+                        if(from===0)bar++;else points[from]+=attacker;
+                    }
+                    if(bar){
+                        const to=attacker===1?25-d:d;
+                        if(points[to]*attacker>=-1)step(0,to);
+                        return;
+                    }
+                    let far=0;
+                    for(let i=1;i<=24;i++)if(points[i]*attacker>0)far=Math.max(far,attacker===1?i:25-i);
+                    for(let i=1;i<=24;i++)if(points[i]*attacker>0){
+                        const to=i-attacker*d;
+                        if(to>=1&&to<=24){if(points[to]*attacker>=-1)step(i,to);}
+                        else if(far<=6){const dist=attacker===1?i:25-i;if(d===dist||(d>dist&&dist===far))step(i,0);}
+                    }
                 }
+                if(na)play(a,na-1,nb);
+                if(nb)play(b,na,nb-1);
                 if(!moved){
                     const h=depth===1?first:0;
                     if(depth>best||(depth===best&&h>high)){best=depth;high=h;mask=seen;}
                     else if(depth===best&&h===high)mask|=seen;
                 }
             }
-            visit(a===b?[a,a,a,a]:[a,b],0,0,0);
+            visit(a===b?4:1,a===b?0:1,0,0,0);
             for(let i=1;i<=24;i++)if(mask&(1<<i))hits[i]+=a===b?1:2;
         }
         return hits;
