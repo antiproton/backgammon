@@ -39,9 +39,9 @@ $languages = [
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Online-Backgammon</title>
-        <link rel="stylesheet" href="css/style.css?v=0.9.0">
+        <link rel="stylesheet" href="css/style.css?v=0.9.0-dev.5">
         <script src="js/engine.js?v=0.9.0" defer></script>
-        <script src="js/backgammon.js?v=0.9.0-dev.4" defer>
+        <script src="js/backgammon.js?v=0.9.0-dev.5" defer>
         </script>
     </head>
     <body class="background-<?= $backgroundColor ?>">
@@ -129,7 +129,7 @@ $languages = [
                 <h2>Spielzugprotokoll</h2>
                 <ol id="history"></ol>
             </section>
-            <footer>Version 0.9.0-dev.4 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer>
+            <footer>Version 0.9.0-dev.5 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer>
         </main>
         <script id="language-data" type="application/json"><?= json_encode($languages, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
     </body>
