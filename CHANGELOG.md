@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 — release candidate
+## 1.0.0 — 2026-12-12
 
 - Final baseline based on 0.9.0-dev.28.
 - Player vs. Bot and Bot vs. Bot; removed human-versus-human menu.
@@ -13,4 +13,4 @@
 - Updated German and English documentation.
 - Historical reference engines retained unchanged.
 
-Publication and final deployment verification pending.
+All 13 final XAMPP functional tests passed. Final IONOS deployment verification pending.
