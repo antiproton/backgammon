@@ -11,7 +11,23 @@
  */
 'use strict';
 window.BackgammonEngine = {
+    hitCache: new Map(),
+    cacheHits: 0,
+    cacheMisses: 0,
+    cacheStats() { return {hits:this.cacheHits,misses:this.cacheMisses,size:this.hitCache.size}; },
     barHitCounts(state, attacker) {
+        const key=JSON.stringify([attacker,state.points,state.bar[1],state.bar[-1],state.off[1],state.off[-1]]);
+        if(this.hitCache.has(key)){
+            this.cacheHits++;
+            return this.hitCache.get(key);
+        }
+        this.cacheMisses++;
+        const result=Object.freeze(this.computeBarHitCounts(state,attacker));
+        if(this.hitCache.size>=10000)this.hitCache.delete(this.hitCache.keys().next().value);
+        this.hitCache.set(key,result);
+        return result;
+    },
+    computeBarHitCounts(state, attacker) {
 function moves(s,p,d){
     const out=[], sources=s.bar[p]?['bar']:Array.from({
         length:24
@@ -94,7 +110,7 @@ function sequences(s,p,ds){
         const contact = state.bar[1] || state.bar[-1] ||
             (white.length && black.length && Math.max(...white) > Math.min(...black));
         function value(p) {
-            const exact = barHits(p);
+            const exact = state.points.some(v=>v===p) ? barHits(p) : null;
             let pip = state.bar[p] * 25;
             let made = 0, home = 0, prime = 0, run = 0, risk = 0, back = 0, waste = 0, anchors = 0;
             for (let d = 1; d <= 24; d++) {
