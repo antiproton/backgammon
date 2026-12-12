@@ -110,9 +110,21 @@ pauseButton.addEventListener('click', () => {
     if (!botsPaused) { pauseBots(); return; }
     botsPaused = false;
     render();
-    if (opening) rollButton.click();
-    else if (isBotTurn()) scheduleBot();
-    else setMessage(status, name(player) + (remaining.length ? ' – verbleibende Augen: ' + remaining.join(', ') : ' ist am Zug – bitte würfeln.'));
+    if (doublePending) {
+        setMessage(status, 'Bitte Verdopplung annehmen oder ablehnen.');
+    } else if (opening) {
+        rollButton.click();
+    } else if (isBotTurn()) {
+        scheduleBot();
+    } else if (remaining.length) {
+        setMessage(status, name(player) + ' – verbleibende Augen: ' + remaining.join(', '));
+    } else if (canDouble()) {
+        setMessage(status, name(player) + ' ist am Zug. Bitte würfeln oder verdoppeln.');
+    } else {
+        // Automatischen Wurf nach einer Pause wieder aufnehmen.
+        rollButton.click();
+    }
+    saveGame();
 });
 const languages = JSON.parse(document.getElementById('language-data').textContent);
 let language = settings.language === 'en' ? 'en' : 'de';
