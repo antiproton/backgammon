@@ -70,17 +70,28 @@ window.BackgammonEngine = {
         return hits;
     },
     evaluate(state, player, level) {
-        const barHits = p => state.bar[-p] ? this.barHitCounts(state,-p) : null;
         level = Math.min(5, level);
         if (state.off[player] === 15) return 100000;
         if (state.off[-player] === 15) return -100000;
-        const occupied = p => state.points.map((n, i) => n * p > 0 ? i : 0).filter(Boolean);
-        const white = occupied(1);
-        const black = occupied(-1);
-        const contact = state.bar[1] || state.bar[-1] ||
-            (white.length && black.length && Math.max(...white) > Math.min(...black));
+        const points=state.points;
+        let whiteMax=0,blackMin=25,whiteBlot=false,blackBlot=false;
+        for(let i=1;i<=24;i++){
+            const v=points[i];
+            if(v>0){whiteMax=i;if(v===1)whiteBlot=true;}
+            else if(v<0){if(blackMin===25)blackMin=i;if(v===-1)blackBlot=true;}
+        }
+        const contact=state.bar[1]||state.bar[-1]||whiteMax>blackMin;
+        const engine=this;
         function value(p) {
-            const exact = state.points.some(v=>v===p) ? barHits(p) : null;
+            if(!contact){
+                let pip=state.bar[p]*25,waste=0;
+                for(let d=1;d<=24;d++){
+                    const count=points[p===1?d:25-d]*p;
+                    if(count>0){pip+=count*d;if(d<=6)waste+=count*(6-d);}
+                }
+                return -pip+state.off[p]*4-waste*0.3;
+            }
+            const exact=state.bar[-p]&&(p===1?whiteBlot:blackBlot)?engine.barHitCounts(state,-p):null;
             let pip = state.bar[p] * 25;
             let made = 0, home = 0, prime = 0, run = 0, risk = 0, back = 0, waste = 0, anchors = 0;
             for (let d = 1; d <= 24; d++) {
@@ -102,7 +113,7 @@ window.BackgammonEngine = {
                 }
                 if (count === 1 && contact) {
                     // Trefferwahrscheinlichkeit über 36 gleichwahrscheinliche Würfe.
-                    // Bei Bar-Steinen werden nur direkte Eintrittstreffer berücksichtigt.
+                    // Bar-Treffer werden exakt berechnet.
                     if(exact){risk += exact[i]/36*(2+(25-d)/8);continue;}
                     let direct = 0;
                     const opponentBar = state.bar[-p];
@@ -141,7 +152,6 @@ window.BackgammonEngine = {
                     risk += hits / 36 * (2 + (25 - d) / 8);
                 }
             }
-            if (!contact) return -pip + state.off[p] * 4 - waste * 0.3;
             return -pip + state.off[p] * 4 - state.bar[p] * (8 + level) +
                 made * level * 1.5 + home * level * 2.5 +
                 prime * prime * level * 0.5 + anchors * level * 0.8 - risk * level * 1.8 - back * 0.5;
