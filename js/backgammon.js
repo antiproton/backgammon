@@ -36,7 +36,7 @@ const pauseButton = document.createElement('button');
 pauseButton.type = 'button';
 pauseButton.id = 'bot-pause';
 pauseButton.hidden = true;
-document.getElementById('bot-select').after(pauseButton);
+document.getElementById('reset').after(pauseButton);
 const soundKey = 'backgammon:sound:' + location.pathname;
 let soundEnabled = true;
 try { soundEnabled = localStorage.getItem(soundKey) !== '0'; } catch (_) {}
@@ -47,7 +47,7 @@ const soundCheckbox = document.createElement('input');
 soundCheckbox.type = 'checkbox';
 soundCheckbox.checked = soundEnabled;
 soundLabel.append(soundCheckbox, ' Sound');
-pauseButton.after(soundLabel);
+document.getElementById('bot-select').after(soundLabel);
 function unlockSound() {
     if (!soundEnabled) return;
     try {
