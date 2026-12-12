@@ -11,23 +11,7 @@
  */
 'use strict';
 window.BackgammonEngine = {
-    hitCache: new Map(),
-    cacheHits: 0,
-    cacheMisses: 0,
-    cacheStats() { return {hits:this.cacheHits,misses:this.cacheMisses,size:this.hitCache.size}; },
     barHitCounts(state, attacker) {
-        const key=JSON.stringify([attacker,state.points,state.bar[1],state.bar[-1],state.off[1],state.off[-1]]);
-        if(this.hitCache.has(key)){
-            this.cacheHits++;
-            return this.hitCache.get(key);
-        }
-        this.cacheMisses++;
-        const result=Object.freeze(this.computeBarHitCounts(state,attacker));
-        if(this.hitCache.size>=10000)this.hitCache.delete(this.hitCache.keys().next().value);
-        this.hitCache.set(key,result);
-        return result;
-    },
-    computeBarHitCounts(state, attacker) {
 function moves(s,p,d){
     const out=[], sources=s.bar[p]?['bar']:Array.from({
         length:24
@@ -50,52 +34,36 @@ function moves(s,p,d){
     }
     return out;
 }
-function apply(s,p,m){
-    const n={
-        points:s.points.slice(),bar:{
-            ...s.bar
-        },off:{
-            ...s.off
-        }
-    };
-    if(m.from==='bar')n.bar[p]--;
-    else n.points[m.from]-=p;
-    if(m.to==='off')n.off[p]++;
-    else{
-        if(n.points[m.to]===-p){
-            n.points[m.to]=0;
-            n.bar[-p]++;
-        }
-        n.points[m.to]+=p;
-    }
-    return n;
-}
-function removeDie(ds,d){
-    const a=ds.slice();
-    a.splice(a.indexOf(d),1);
-    return a;
-}
-function sequences(s,p,ds){
-    let best=[];
-    for(const d of new Set(ds))for(const m of moves(s,p,d)){
-        const rest=sequences(apply(s,p,m),p,removeDie(ds,d));
-        for(const tail of rest.length?rest:[[]]){
-            const seq=[m,...tail];
-            if(!best.length||seq.length>best[0].length)best=[seq];
-            else if(seq.length===best[0].length)best.push(seq);
-        }
-    }
-    return best;
-}
 
-
+        const s={points:state.points.slice(),bar:{...state.bar},off:{...state.off}};
         const hits=Array(25).fill(0);
+        const targets=state.points.reduce((mask,v,i)=>v===-attacker?mask|(1<<i):mask,0);
+        if(!targets)return hits;
         for(let a=1;a<=6;a++)for(let b=a;b<=6;b++){
-            let seq=sequences(state,attacker,a===b?[a,a,a,a]:[a,b]);
-            if(seq.length&&seq[0].length===1&&a!==b){const high=Math.max(...seq.map(s=>s[0].d));seq=seq.filter(s=>s[0].d===high);}
-            const targets=new Set();
-            for(const line of seq)for(const m of line)if(typeof m.to==='number'&&state.points[m.to]*attacker===-1)targets.add(m.to);
-            for(const t of targets)hits[t]+=a===b?1:2;
+            let best=-1,high=0,mask=0;
+            function visit(ds,depth,first,seen){
+                let moved=false;
+                for(const d of new Set(ds))for(const m of moves(s,attacker,d)){
+                    moved=true;
+                    const from=m.from,to=m.to;
+                    const captured=to!=='off'&&s.points[to]===-attacker;
+                    if(from==='bar')s.bar[attacker]--;else s.points[from]-=attacker;
+                    if(to==='off')s.off[attacker]++;
+                    else {if(captured){s.points[to]=0;s.bar[-attacker]++;}s.points[to]+=attacker;}
+                    const rest=ds.slice();rest.splice(rest.indexOf(d),1);
+                    visit(rest,depth+1,depth?first:d,seen|(captured?(1<<to)&targets:0));
+                    if(to==='off')s.off[attacker]--;
+                    else {s.points[to]-=attacker;if(captured){s.points[to]=-attacker;s.bar[-attacker]--;}}
+                    if(from==='bar')s.bar[attacker]++;else s.points[from]+=attacker;
+                }
+                if(!moved){
+                    const h=depth===1?first:0;
+                    if(depth>best||(depth===best&&h>high)){best=depth;high=h;mask=seen;}
+                    else if(depth===best&&h===high)mask|=seen;
+                }
+            }
+            visit(a===b?[a,a,a,a]:[a,b],0,0,0);
+            for(let i=1;i<=24;i++)if(mask&(1<<i))hits[i]+=a===b?1:2;
         }
         return hits;
     },
