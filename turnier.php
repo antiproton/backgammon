@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Backgammon-Turnier</title><link rel="stylesheet" href="css/style.css?v=0.9.0-dev.14"></head>
+<body><main><header><h1>Backgammon-Turnier</h1><p><a style="color:inherit" href="index.php">Zurück zum Spiel</a></p></header>
+<section class="scoreboard"><label>Engine A <select id="a"></select></label><label>Engine B <select id="b"></select></label><label>Partien <select id="games"><option>10</option><option>100</option><option>1000</option></select></label><label><input id="swap" type="checkbox" checked> Farbwechsel</label></section>
+<div class="controls"><button id="start">Start</button><button id="pause" disabled>Pause</button><button id="stop" disabled>Abbruch</button></div>
+<p id="progress" role="status">Bereit</p><progress id="bar" value="0" max="10" style="width:100%"></progress>
+<table style="width:100%;text-align:center"><thead><tr><th>Engine</th><th>Siege</th><th>Einfach</th><th>Gammon</th><th>Backgammon</th><th>Quote</th></tr></thead><tbody id="results"></tbody></table><p id="elapsed"></p><footer>0.9.0-dev.15 · Experimentelle Turnierfunktion</footer></main><script src="js/turnier.js?v=0.9.0-dev.15" defer></script></body></html>
