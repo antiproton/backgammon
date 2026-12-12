@@ -782,3 +782,34 @@ body.background-4 {
     font-weight: bold;
     text-shadow: 0 0 4px #ffdc65, 0 0 9px #ffb82e;
 }
+
+/* Einheitliche Breite und Rahmen im rechten Bedienfeld. */
+.turn-panel .sound-option {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    border: 1px solid #d5a477;
+    border-radius: 3px;
+    padding: 5px 3px;
+    background: #48230f33;
+    box-shadow: inset 0 0 0 1px #48230f66;
+    text-align: center;
+    font-size: clamp(10px, 1.3vw, 13px);
+    cursor: pointer;
+}
+.turn-panel #bot-pause {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 34px;
+    padding: 5px 2px;
+    font-size: clamp(10px, 1.3vw, 13px);
+    line-height: 1.2;
+    white-space: nowrap;
+}
+.turn-panel #bot-pause[hidden] { display: none; }
+.turn-panel #reset {
+    box-sizing: border-box;
+    width: calc(100% - 12px);
+    min-height: 34px;
+}
+.turn-panel { padding-top: 44px; }
