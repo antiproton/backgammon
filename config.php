@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             config.php
- * Version:           0.9.0
+ * Version:           1.0.0
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -55,14 +55,14 @@ return [
     'language_switch_enabled' => true,
 
     // Computergegner (Verdopplung im Bot-Modus vorerst deaktiviert).
-    'bot_enabled' => true,
     'bot_engine' => 'internal',
     'bot_color' => 'black',
     // Optionaler Name des menschlichen Spielers.
     'player_name' => '',
+    // Bot-Stufen 1 bis 7; 6 und 7 benötigen mehr Rechenzeit.
     'bot_level' => 3,
-    // Spielstärke je Farbe: 1 bis 5.
-    'bot_level_black' => 5,
+    // Spielstärke je Farbe: 1 bis 7.
+    'bot_level_black' => 6,
     'bot_level_white' => 3,
     'bot_delay' => 2500,
 ];

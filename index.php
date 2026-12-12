@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             index.php
- * Version:           0.9.0
+ * Version:           1.0.0
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -39,13 +39,13 @@ $languages = [
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Online-Backgammon</title>
-        <link rel="stylesheet" href="css/style.css?v=0.9.0">
-        <script src="js/engine.js?v=0.9.0" defer></script>
-        <script src="js/backgammon.js?v=0.9.0" defer>
+        <link rel="stylesheet" href="css/style.css?v=1.0.0">
+        <script src="js/engine.js?v=1.0.0" defer></script>
+        <script src="js/backgammon.js?v=1.0.0" defer>
         </script>
     </head>
     <body class="background-<?= $backgroundColor ?>">
-        <main data-bot-level-black="<?= (int) ($config['bot_level_black'] ?? $config['bot_level'] ?? 3) ?>" data-bot-level-white="<?= (int) ($config['bot_level_white'] ?? $config['bot_level'] ?? 3) ?>" data-player-name="<?= htmlspecialchars((string) ($config['player_name'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" data-bot-enabled="<?= !empty($config['bot_enabled']) ? '1' : '0' ?>" data-bot-color="<?= ($config['bot_color'] ?? 'black') === 'white' ? 'white' : 'black' ?>" data-bot-level="<?= (int) ($config['bot_level'] ?? 3) ?>" data-bot-delay="<?= (int) ($config['bot_delay'] ?? 2500) ?>" data-language="<?= $language ?>" data-roll-button-enabled="<?= ($config['roll_button_enabled'] ?? true) ? '1' : '0' ?>" data-undo-button-enabled="<?= ($config['undo_button_enabled'] ?? true) ? '1' : '0' ?>" data-test-enabled="<?= $config['test_enabled'] ? '1' : '0' ?>" data-history-enabled="<?= $config['history_enabled'] ? '1' : '0' ?>" data-match-enabled="<?= $config['match_enabled'] ? '1' : '0' ?>" data-doubling-enabled="<?= $config['doubling_enabled'] ? '1' : '0' ?>">
+        <main data-bot-level-black="<?= (int) ($config['bot_level_black'] ?? $config['bot_level'] ?? 3) ?>" data-bot-level-white="<?= (int) ($config['bot_level_white'] ?? $config['bot_level'] ?? 3) ?>" data-player-name="<?= htmlspecialchars((string) ($config['player_name'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" data-bot-color="<?= ($config['bot_color'] ?? 'black') === 'white' ? 'white' : 'black' ?>" data-bot-level="<?= (int) ($config['bot_level'] ?? 3) ?>" data-bot-delay="<?= (int) ($config['bot_delay'] ?? 2500) ?>" data-language="<?= $language ?>" data-roll-button-enabled="<?= ($config['roll_button_enabled'] ?? true) ? '1' : '0' ?>" data-undo-button-enabled="<?= ($config['undo_button_enabled'] ?? true) ? '1' : '0' ?>" data-test-enabled="<?= $config['test_enabled'] ? '1' : '0' ?>" data-history-enabled="<?= $config['history_enabled'] ? '1' : '0' ?>" data-match-enabled="<?= $config['match_enabled'] ? '1' : '0' ?>" data-doubling-enabled="<?= $config['doubling_enabled'] ? '1' : '0' ?>">
             <?php if ($config['title_enabled'] ?? true): ?>
                 <header>
                     <h1>Backgammon</h1>
@@ -104,8 +104,7 @@ $languages = [
                 <aside class="turn-panel">
                     <button id="reset">Neue Partie</button>
                     <div class="bot-option mode-options" id="bot-select" role="group" aria-label="Spielmodus">
-                        <label><input type="radio" name="game-mode" value="human" <?= empty($config['bot_enabled']) ? 'checked' : '' ?>> <span>vs. Mensch</span></label>
-                        <label><input type="radio" name="game-mode" value="bot" <?= !empty($config['bot_enabled']) ? 'checked' : '' ?>> <span>vs. Bot</span></label>
+                        <label><input type="radio" name="game-mode" value="bot" checked> <span>vs. Bot</span></label>
                         <label><input type="radio" name="game-mode" value="both"> <span>Bot vs. Bot</span></label>
                     </div>
                     <div class="turn-status-frame">
@@ -129,7 +128,8 @@ $languages = [
                 <h2>Spielzugprotokoll</h2>
                 <ol id="history"></ol>
             </section>
-            <footer>Version 0.9.0 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer>
+            <p style="text-align:center"><a href="turnier.php" style="color:inherit">Backgammon-Turnier</a></p>
+            <footer>Version 1.0.0 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer>
         </main>
         <script id="language-data" type="application/json"><?= json_encode($languages, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
     </body>

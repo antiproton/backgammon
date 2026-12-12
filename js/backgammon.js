@@ -2,11 +2,11 @@
  * ============================================================
  * Projekt:           Online-Backgammon
  * Datei:             js/backgammon.js
- * Version:           0.9.0
+ * Version:           1.0.0
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
- * Letzte Änderung:   11.12.2026
+ * Letzte Änderung:   12.12.2026
  * Copyright:         (c) 2026 Dr. R. Urban
  * Lizenz:            MIT
  *
@@ -22,15 +22,155 @@
  */
 'use strict';
 const settings = document.querySelector('main').dataset;
-let botEnabled = settings.botEnabled === '1';
+let botEnabled = true;
 let bothBots = false;
 function computerColor(color) {
     return botEnabled && (bothBots || botColor === color);
 }
 const botColor = settings.botColor === 'white' ? 1 : -1;
-const botLevel = Math.max(1, Math.min(5, Number(settings.botLevel) || 3));
+const botLevel = Math.max(1, Math.min(7, Number(settings.botLevel) || 3));
 const botDelay = Math.max(100, Number(settings.botDelay) || 2500);
 let botTimer = null;
+let botsPaused = false;
+const pauseButton = document.createElement('button');
+pauseButton.type = 'button';
+pauseButton.id = 'bot-pause';
+pauseButton.hidden = true;
+document.getElementById('reset').after(pauseButton);
+const soundKey = 'backgammon:sound:' + location.pathname;
+let soundEnabled = true;
+try { soundEnabled = localStorage.getItem(soundKey) !== '0'; } catch (_) {}
+let audioContext = null;
+const soundLabel = document.createElement('label');
+soundLabel.className = 'sound-option';
+const soundCheckbox = document.createElement('input');
+soundCheckbox.type = 'checkbox';
+soundCheckbox.checked = soundEnabled;
+soundLabel.append(soundCheckbox, ' Sound');
+document.getElementById('bot-select').after(soundLabel);
+const strengthFrame = document.createElement('div');
+strengthFrame.className = 'bot-strength';
+const strengthTitle = document.createElement('div');
+strengthFrame.append(strengthTitle);
+const strengthControls = [];
+for (const color of ['Black', 'White']) {
+    const key = 'botLevel' + color;
+    const storageKey = 'backgammon:strength:' + location.pathname + ':' + color;
+    let level = Math.max(1, Math.min(7, Number(settings[key]) || botLevel));
+    try {
+        const saved = Number(localStorage.getItem(storageKey));
+        if (Number.isInteger(saved) && saved >= 1 && saved <= 7) level = saved;
+    } catch (_) {}
+    settings[key] = String(level);
+    const label = document.createElement('label');
+    const caption = document.createElement('span');
+    const select = document.createElement('select');
+    for (let n = 1; n <= 7; n++) {
+        const option = document.createElement('option');
+        option.value = String(n);
+        select.append(option);
+    }
+    select.value = String(level);
+    select.addEventListener('change', () => {
+        settings[key] = select.value;
+        try { localStorage.setItem(storageKey, select.value); } catch (_) {}
+    });
+    label.append(caption, select);
+    strengthFrame.append(label);
+    strengthControls.push({color, caption, select});
+}
+soundLabel.after(strengthFrame);
+function renderStrength() {
+    const en = language === 'en';
+    strengthTitle.textContent = en ? 'Bot strength' : 'Spielstärke';
+    const names = en ? ['Beginner','Easy','Medium','Advanced','Strong','Expert','Maximum'] :
+        ['Anfänger','Leicht','Mittel','Fortgeschritten','Stark','Experte','Maximal'];
+    for (const {color, caption, select} of strengthControls) {
+        caption.textContent = color === 'Black' ? (en ? 'Black' : 'Schwarz') : (en ? 'White' : 'Weiß');
+        select.setAttribute('aria-label', strengthTitle.textContent + ' ' + caption.textContent);
+        Array.from(select.options).forEach((option, i) => { option.textContent = (i + 1) + ' – ' + names[i]; });
+    }
+}
+
+function unlockSound() {
+    if (!soundEnabled) return;
+    try {
+        const Audio = window.AudioContext || window.webkitAudioContext;
+        if (!Audio) return;
+        if (!audioContext) audioContext = new Audio();
+        if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+    } catch (_) {}
+}
+document.addEventListener('pointerdown', unlockSound, true);
+document.addEventListener('keydown', unlockSound, true);
+soundCheckbox.addEventListener('change', () => {
+    soundEnabled = soundCheckbox.checked;
+    try { localStorage.setItem(soundKey, soundEnabled ? '1' : '0'); } catch (_) {}
+    if (soundEnabled) unlockSound();
+    else if (audioContext) audioContext.suspend().catch(() => {});
+});
+function playSound(kind) {
+    if (!soundEnabled || !audioContext || audioContext.state !== 'running') return;
+    try {
+        const ctx = audioContext;
+        const start = ctx.currentTime;
+        const hits = kind === 'dice' ? [0, .045, .095, .16, .23] : [0];
+        hits.forEach((offset, i) => {
+            const t = start + offset;
+            const duration = kind === 'dice' ? .045 : .075;
+            const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duration), ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let j = 0; j < data.length; j++) data[j] = (Math.random() * 2 - 1) * Math.exp(-7 * j / data.length);
+            const source = ctx.createBufferSource();
+            source.buffer = buffer;
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = kind === 'dice' ? 1400 + i * 230 : 650;
+            filter.Q.value = 0.8;
+            const gain = ctx.createGain();
+            gain.gain.value = kind === 'dice' ? .18 : .23;
+            source.connect(filter).connect(gain).connect(ctx.destination);
+            source.start(t);
+        });
+    } catch (_) {}
+}
+
+function renderBotPause() {
+    renderStrength();
+    pauseButton.hidden = false;
+    pauseButton.disabled = finished || testMode;
+    pauseButton.textContent = botsPaused ? (language === 'en' ? 'Resume' : 'Fortsetzen') : (language === 'en' ? 'Pause' : 'Pause');
+}
+function pauseBots() {
+    botsPaused = true;
+    window.clearTimeout(botTimer);
+    botTimer = null;
+    window.clearTimeout(autoRollTimer);
+    autoRollTimer = null;
+    render();
+    setMessage(status, language === 'en' ? 'Game paused.' : 'Partie pausiert.');
+}
+pauseButton.addEventListener('click', () => {
+    if (testMode || finished) return;
+    if (!botsPaused) { pauseBots(); return; }
+    botsPaused = false;
+    render();
+    if (doublePending) {
+        setMessage(status, 'Bitte Verdopplung annehmen oder ablehnen.');
+    } else if (opening) {
+        rollButton.click();
+    } else if (isBotTurn()) {
+        scheduleBot();
+    } else if (remaining.length) {
+        setMessage(status, name(player) + ' – verbleibende Augen: ' + remaining.join(', '));
+    } else if (canDouble()) {
+        setMessage(status, name(player) + ' ist am Zug. Bitte würfeln oder verdoppeln.');
+    } else {
+        // Automatischen Wurf nach einer Pause wieder aufnehmen.
+        rollButton.click();
+    }
+    saveGame();
+});
 const languages = JSON.parse(document.getElementById('language-data').textContent);
 let language = settings.language === 'en' ? 'en' : 'de';
 const originalTexts = new WeakMap();
@@ -91,6 +231,8 @@ if (languageSelect) {
     languageSelect.addEventListener('change', () => {
         language = languageSelect.value === 'en' ? 'en' : 'de';
         applyLanguage();
+        renderBotPause();
+        if (botsPaused && !finished && !testMode) pauseBots();
     });
 }
 applyLanguage();
@@ -222,7 +364,7 @@ function legal(){
 function stone(p,from,enabled){
     const e=document.createElement('div');
     e.className='stone '+(p===1?'white':'black');
-    if(enabled && !isBotTurn()){
+    if(enabled && !isBotTurn() && !botsPaused){
         e.draggable=true;
         e.addEventListener('dragstart',ev=>{
             selected=from;ev.dataTransfer.setData('text/plain',String(from));ev.dataTransfer.effectAllowed='move';highlight();
@@ -261,7 +403,7 @@ function highlight(){
 }
 // Verdopplung nur vor dem Würfeln und durch den berechtigten Spieler.
 function canDouble() {
-    return doublingEnabled && !opening && !awaitingFirstRoll && !finished && !doublePending && !remaining.length && !crawfordGame &&
+    return !botsPaused && doublingEnabled && !opening && !awaitingFirstRoll && !finished && !doublePending && !remaining.length && !crawfordGame &&
         cubeValue < 64 && (cubeOwner === 0 || cubeOwner === player);
 }
 
@@ -312,6 +454,7 @@ function finishGame(result) {
 }
 
 function render(){
+    renderBotPause();
     // Schrift des aktiven Spielers in der linken Ablage hervorheben.
     for (const color of [-1, 1]) {
         document.getElementById('off-' + color).classList.toggle('active-turn', !opening && !finished && player === color);
@@ -376,14 +519,14 @@ function render(){
         e.classList.remove('destination');
     }
     highlight();
-    rollButton.disabled = finished || doublePending || remaining.length > 0;
+    rollButton.disabled = botsPaused || finished || doublePending || remaining.length > 0;
     diceBox.hidden = finished;
     diceBox.classList.toggle('rollable', !rollButton.disabled);
     diceBox.setAttribute('aria-disabled', String(rollButton.disabled));
     diceBox.tabIndex = rollButton.disabled ? -1 : 0;
     if (faces) showDice();
     renderCube();
-    undoButton.disabled = !undoButtonEnabled || finished || !snapshots.length;
+    undoButton.disabled = botsPaused || !undoButtonEnabled || finished || !snapshots.length;
     setMessage(activePlayer, opening ? 'Spielbeginn' : name(player) + (finished ? ' gewinnt' : awaitingFirstRoll ? ' beginnt die Partie' : ' ist am Zug'));
     const activeStone = document.getElementById('active-stone');
     activeStone.hidden = opening;
@@ -404,24 +547,25 @@ function isBotTurn() {
 }
 function scheduleBot() {
     window.clearTimeout(botTimer);
-    if (!isBotTurn()) return;
+    if (!isBotTurn() || botsPaused) return;
     setMessage(status, 'Computer berechnet den Zug.');
     botTimer = window.setTimeout(() => {
-        if (!isBotTurn()) return;
+        botTimer = null;
+        if (!isBotTurn() || botsPaused) return;
         if (!remaining.length) {
             rollButton.click();
             return;
         }
         const allowed = legal();
         const candidates = sequences(state, player, remaining).filter(seq => allowed.some(m => m.from === seq[0].from && m.to === seq[0].to && m.d === seq[0].d));
-        const plan = window.BackgammonEngine.choose(state, player, candidates, apply, Math.max(1, Math.min(5, Number(player === 1 ? settings.botLevelWhite : settings.botLevelBlack) || botLevel)), sequences);
+        const plan = window.BackgammonEngine.choose(state, player, candidates, apply, Math.max(1, Math.min(7, Number(player === 1 ? settings.botLevelWhite : settings.botLevelBlack) || botLevel)), sequences);
         if (!plan || !plan.length) return;
         selected = plan[0].from;
         play(plan[0].to, true, plan[0].d);
     }, botDelay);
 }
 function choose(n){
-    if (isBotTurn()) return;
+    if (botsPaused || isBotTurn()) return;
     if(finished||!remaining.length)return;
     if(selected!==null&&legal().some(m=>m.from===selected&&m.to===n)){
         play(n);
@@ -456,9 +600,10 @@ function next(message){
     }, 0);
 }
 function play(to, computer = false, die = null){
-    if (isBotTurn() && !computer) return;
+    if (botsPaused || (isBotTurn() && !computer)) return;
     const m=legal().find(m=>m.from===selected&&m.to===to&&(die === null || m.d === die));
     if(!m)return;
+    playSound('move');
     snapshots.push({ state, remaining: remaining.slice() });
     logEvent('Zug ' + turn + ' · ' + name(player) + ' · ' + m.d + ' Augen · ' + m.from + ' → ' + (m.to === 'off' ? 'Ablage' : m.to));
     state=apply(state,player,m);
@@ -500,10 +645,11 @@ diceBox.addEventListener('keydown', ev => {
 rollButton.addEventListener('click', () => {
     window.clearTimeout(autoRollTimer);
     autoRollTimer = null;
-    if (finished || doublePending || remaining.length) return;
+    if (finished || doublePending || remaining.length || (botsPaused && !testMode)) return;
     do {
         faces = [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
     } while (opening && faces[0] === faces[1]);
+    playSound('dice');
     showDice();
     if (opening) {
         player = faces[0] > faces[1] ? 1 : -1;
@@ -542,9 +688,10 @@ undoButton.addEventListener('click', () => {
 function reset(autoOpening = true){
     if (matchWinner) return;
     window.clearTimeout(botTimer);
-    const mode = (document.querySelector('input[name="game-mode"]:checked')?.value || 'human');
-    botEnabled = mode !== 'human';
+    const mode = (document.querySelector('input[name="game-mode"]:checked')?.value || 'bot');
+    botEnabled = true;
     bothBots = mode === 'both';
+    botsPaused = false;
     doublingEnabled = settings.doublingEnabled === '1' && !botEnabled;
     document.querySelector('.cube-panel').hidden = !doublingEnabled;
     window.clearTimeout(autoRollTimer);
@@ -629,7 +776,7 @@ document.getElementById('double-offer').addEventListener('click', () => {
     setMessage(status, name(-player) + ' muss über die Verdopplung entscheiden.');
 });
 document.getElementById('double-accept').addEventListener('click', () => {
-    if (!doublePending || finished) return;
+    if (botsPaused || !doublePending || finished) return;
     cubeValue *= 2;
     cubeOwner = -player;
     doublePending = false;
@@ -638,7 +785,7 @@ document.getElementById('double-accept').addEventListener('click', () => {
     setMessage(status, name(player) + ' ist am Zug – bitte würfeln.');
 });
 document.getElementById('double-decline').addEventListener('click', () => {
-    if (!doublePending || finished) return;
+    if (botsPaused || !doublePending || finished) return;
     logEvent(name(-player) + ' lehnt die Verdopplung ab.');
     finishGame({ label: 'Verdopplung abgelehnt', points: 1 });
 });
@@ -674,8 +821,8 @@ function saveGame() {
             snapshots, turn, awaitingFirstRoll, score, testMode, cubeValue,
             cubeOwner, doublePending, matchLength, matchWinner, crawfordUsed,
             crawfordGame, botEnabled, language, botColor,
-            bothBots,
-            botSelected: (document.querySelector('input[name="game-mode"]:checked')?.value || 'human'),
+            bothBots, botsPaused,
+            botSelected: (document.querySelector('input[name="game-mode"]:checked')?.value || 'bot'),
             autoRoll: autoRollTimer !== null,
             status: originalTexts.get(status) || status.textContent,
             history: Array.from(history.children, entry => originalTexts.get(entry) || entry.textContent)
@@ -703,6 +850,8 @@ function restoreGame() {
             !Array.isArray(saved.snapshots) || !saved.snapshots.every(s => validPosition(s.state) && validDice(s.remaining)) ||
             !Array.isArray(saved.history) || !saved.score ||
             saved.botColor !== botColor) return false;
+        // Alte Mensch-gegen-Mensch-Spielstände nicht als Bot-Partien fortsetzen.
+        if (saved.botSelected === 'human' || saved.botSelected === false || saved.botEnabled === false) return false;
         ({state, player, remaining, selected, finished, faces, opening,
             snapshots, turn, awaitingFirstRoll, testMode, cubeValue, cubeOwner,
             doublePending, matchLength, matchWinner, crawfordUsed, crawfordGame,
@@ -713,7 +862,7 @@ function restoreGame() {
         doublingEnabled = settings.doublingEnabled === '1' && !botEnabled;
         document.querySelector('.cube-panel').hidden = !doublingEnabled;
         bothBots = saved.bothBots === true;
-        const restoredMode = typeof saved.botSelected === 'string' ? saved.botSelected : (saved.botSelected ? 'bot' : 'human');
+        const restoredMode = saved.botSelected === 'both' ? 'both' : 'bot';
         document.querySelectorAll('input[name="game-mode"]').forEach(input => {
             input.checked = input.value === restoredMode;
         });
@@ -726,7 +875,8 @@ function restoreGame() {
         render();
         setMessage(rollButton, opening ? 'Eröffnungswurf' : 'Würfeln');
         setMessage(status, saved.status);
-        if (isBotTurn()) scheduleBot();
+        if ((bothBots || saved.botsPaused) && !finished && !testMode) pauseBots();
+        else if (isBotTurn()) scheduleBot();
         else if (saved.autoRoll && !finished && !doublePending && !remaining.length) {
             autoRollTimer = window.setTimeout(() => {
                 autoRollTimer = null;
@@ -741,10 +891,32 @@ function restoreGame() {
 }
 // Nach abgeschlossenen DOM-Änderungen den vollständigen Zustand sichern.
 const persistenceObserver = new MutationObserver(saveGame);
-document.getElementById('bot-select').addEventListener('change', saveGame);
+document.getElementById('bot-select').addEventListener('change', () => {
+    const mode = document.querySelector('input[name="game-mode"]:checked')?.value;
+    if (botsPaused && !finished && !testMode && !doublePending) {
+        bothBots = mode === 'both';
+        botEnabled = true;
+        if (botEnabled) doublingEnabled = false;
+        document.querySelector('.cube-panel').hidden = !doublingEnabled;
+        selected = null;
+        render();
+        setMessage(status, language === 'en' ? 'Game paused.' : 'Partie pausiert.');
+    } else if (!finished && !testMode) {
+        const currentMode = bothBots ? 'both' : 'bot';
+        document.querySelectorAll('input[name="game-mode"]').forEach(input => {
+            input.checked = input.value === currentMode;
+        });
+        if (!botsPaused) setMessage(status, language === 'en' ? 'Pause the game before changing mode.' : 'Bitte Partie vor dem Moduswechsel pausieren.');
+    }
+    saveGame();
+});
 window.addEventListener('pagehide', saveGame);
 const boardSizeObserver = new ResizeObserver(syncActiveStoneSize);
 boardSizeObserver.observe(document.getElementById('board'));
-if (!restoreGame()) reset();
+if (!restoreGame()) {
+    const mode = document.querySelector('input[name="game-mode"]:checked')?.value;
+    reset(mode !== 'both');
+    if (bothBots) pauseBots();
+}
 persistenceObserver.observe(document.querySelector('main'), {childList: true, subtree: true, characterData: true});
 saveGame();
