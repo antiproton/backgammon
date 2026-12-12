@@ -4,7 +4,7 @@
  * Version: 0.9.0
  * Ersteller: ChatGPT / Dr. R. Urban
  * Erstellt am: 11.12.2026
- * Letzte Änderung: 11.12.2026
+ * Letzte Änderung: 12.12.2026
  * Copyright: (c) 2026 Dr. R. Urban
  * Lizenz: MIT
  * Beschreibung: Austauschbare heuristische Computer-Engine.
@@ -21,7 +21,7 @@ window.BackgammonEngine = {
             (white.length && black.length && Math.max(...white) > Math.min(...black));
         function value(p) {
             let pip = state.bar[p] * 25;
-            let made = 0, home = 0, prime = 0, run = 0, risk = 0, back = 0, waste = 0;
+            let made = 0, home = 0, prime = 0, run = 0, risk = 0, back = 0, waste = 0, anchors = 0;
             for (let d = 1; d <= 24; d++) {
                 const i = p === 1 ? d : 25 - d;
                 const count = state.points[i] * p;
@@ -32,6 +32,7 @@ window.BackgammonEngine = {
                 }
                 if (count >= 2) {
                     made++;
+                    if (d >= 19) anchors += d <= 21 ? 2 : 1;
                     if (d <= 6) home++;
                     run++;
                     prime = Math.max(prime, run);
@@ -39,20 +40,49 @@ window.BackgammonEngine = {
                     run = 0;
                 }
                 if (count === 1 && contact) {
-                    // Direkte Treffer und mögliche Kombinationen zweier Würfel.
-                    for (let step = 1; step <= 12; step++) {
-                        const j = i - p * step;
-                        if (j >= 1 && j <= 24 && state.points[j] * p < 0) {
-                            risk += step <= 6 ? 1 : 0.3;
+                    // Trefferwahrscheinlichkeit über 36 gleichwahrscheinliche Würfe.
+                    // Bei Bar-Steinen werden nur direkte Eintrittstreffer berücksichtigt.
+                    let direct = 0;
+                    const opponentBar = state.bar[-p];
+                    const open = j => j >= 1 && j <= 24 && state.points[j] * p < 2;
+                    if (opponentBar) {
+                        const distance = d;
+                        if (distance <= 6) direct |= 1 << distance;
+                    } else {
+                        for (let step = 1; step <= 6; step++) {
+                            const j = i - p * step;
+                            if (j >= 1 && j <= 24 && state.points[j] * p < 0) direct |= 1 << step;
                         }
                     }
-                    if (d >= 19 && state.bar[-p]) risk += 2;
+                    let hits = 0;
+                    for (let a = 1; a <= 6; a++) {
+                        for (let b = a; b <= 6; b++) {
+                            let hit = Boolean(direct & ((1 << a) | (1 << b)));
+                            if (!hit && !opponentBar) {
+                                const distance = a + b;
+                                const j = i - p * distance;
+                                hit = j >= 1 && j <= 24 && state.points[j] * p < 0 &&
+                                    (open(i - p * a) || open(i - p * b));
+                                if (!hit && a === b) {
+                                    for (let n = 3; n <= 4; n++) {
+                                        const origin = i - p * n * a;
+                                        if (origin < 1 || origin > 24 || state.points[origin] * p >= 0) continue;
+                                        let clear = true;
+                                        for (let k = 1; k < n; k++) if (!open(i - p * k * a)) clear = false;
+                                        if (clear) hit = true;
+                                    }
+                                }
+                            }
+                            if (hit) hits += a === b ? 1 : 2;
+                        }
+                    }
+                    risk += hits / 36 * (2 + (25 - d) / 8);
                 }
             }
             if (!contact) return -pip + state.off[p] * 4 - waste * 0.3;
             return -pip + state.off[p] * 4 - state.bar[p] * (8 + level) +
                 made * level * 1.5 + home * level * 2.5 +
-                prime * prime * level * 0.5 - risk * level * 1.8 - back * 0.5;
+                prime * prime * level * 0.5 + anchors * level * 0.8 - risk * level * 1.8 - back * 0.5;
         }
         return value(player) - value(-player);
     },
