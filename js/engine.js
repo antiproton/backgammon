@@ -11,7 +11,80 @@
  */
 'use strict';
 window.BackgammonEngine = {
+    barHitCounts(state, attacker) {
+function moves(s,p,d){
+    const out=[], sources=s.bar[p]?['bar']:Array.from({
+        length:24
+    },(_,i)=>i+1).filter(i=>s.points[i]*p>0);
+    const home=!s.bar[p]&&s.points.every((v,i)=>v*p<=0||(p===1?i<=6:i>=19));
+    for(const from of sources){
+        const to=from==='bar'?(p===1?25-d:d):from-p*d;
+        if(to>=1&&to<=24){
+            if(s.points[to]*p>=-1)out.push({
+                from,to,d
+            });
+        }
+        else if(home&&from!=='bar'){
+            const distance=p===1?from:25-from;
+            const farther=s.points.some((v,i)=>v*p>0&&(p===1?i>from:i<from));
+            if(d===distance||(d>distance&&!farther))out.push({
+                from,to:'off',d
+            });
+        }
+    }
+    return out;
+}
+function apply(s,p,m){
+    const n={
+        points:s.points.slice(),bar:{
+            ...s.bar
+        },off:{
+            ...s.off
+        }
+    };
+    if(m.from==='bar')n.bar[p]--;
+    else n.points[m.from]-=p;
+    if(m.to==='off')n.off[p]++;
+    else{
+        if(n.points[m.to]===-p){
+            n.points[m.to]=0;
+            n.bar[-p]++;
+        }
+        n.points[m.to]+=p;
+    }
+    return n;
+}
+function removeDie(ds,d){
+    const a=ds.slice();
+    a.splice(a.indexOf(d),1);
+    return a;
+}
+function sequences(s,p,ds){
+    let best=[];
+    for(const d of new Set(ds))for(const m of moves(s,p,d)){
+        const rest=sequences(apply(s,p,m),p,removeDie(ds,d));
+        for(const tail of rest.length?rest:[[]]){
+            const seq=[m,...tail];
+            if(!best.length||seq.length>best[0].length)best=[seq];
+            else if(seq.length===best[0].length)best.push(seq);
+        }
+    }
+    return best;
+}
+
+
+        const hits=Array(25).fill(0);
+        for(let a=1;a<=6;a++)for(let b=a;b<=6;b++){
+            let seq=sequences(state,attacker,a===b?[a,a,a,a]:[a,b]);
+            if(seq.length&&seq[0].length===1&&a!==b){const high=Math.max(...seq.map(s=>s[0].d));seq=seq.filter(s=>s[0].d===high);}
+            const targets=new Set();
+            for(const line of seq)for(const m of line)if(typeof m.to==='number'&&state.points[m.to]*attacker===-1)targets.add(m.to);
+            for(const t of targets)hits[t]+=a===b?1:2;
+        }
+        return hits;
+    },
     evaluate(state, player, level) {
+        const barHits = p => state.bar[-p] ? this.barHitCounts(state,-p) : null;
         level = Math.min(5, level);
         if (state.off[player] === 15) return 100000;
         if (state.off[-player] === 15) return -100000;
@@ -21,6 +94,7 @@ window.BackgammonEngine = {
         const contact = state.bar[1] || state.bar[-1] ||
             (white.length && black.length && Math.max(...white) > Math.min(...black));
         function value(p) {
+            const exact = barHits(p);
             let pip = state.bar[p] * 25;
             let made = 0, home = 0, prime = 0, run = 0, risk = 0, back = 0, waste = 0, anchors = 0;
             for (let d = 1; d <= 24; d++) {
@@ -43,6 +117,7 @@ window.BackgammonEngine = {
                 if (count === 1 && contact) {
                     // Trefferwahrscheinlichkeit über 36 gleichwahrscheinliche Würfe.
                     // Bei Bar-Steinen werden nur direkte Eintrittstreffer berücksichtigt.
+                    if(exact){risk += exact[i]/36*(2+(25-d)/8);continue;}
                     let direct = 0;
                     const opponentBar = state.bar[-p];
                     const open = j => j >= 1 && j <= 24 && state.points[j] * p < 2;
