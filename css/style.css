@@ -813,3 +813,34 @@ body.background-4 {
     min-height: 34px;
 }
 .turn-panel { padding-top: 44px; }
+
+/* Gleichmäßige Abstände und Schaltflächen im rechten Bedienfeld. */
+.turn-panel {
+    justify-content: flex-start;
+    padding-top: 6px;
+    gap: 10px;
+}
+.turn-panel #reset, .turn-panel #bot-pause {
+    position: static;
+    transform: none;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-height: 34px;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 5px 2px;
+    font-size: clamp(10px, 1.3vw, 13px);
+    line-height: 1.2;
+}
+.turn-panel .sound-option {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    text-align: left;
+}
+.turn-panel .sound-option input {
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: #28643d;
+}
