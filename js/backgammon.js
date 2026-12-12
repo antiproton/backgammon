@@ -830,7 +830,30 @@ function restoreGame() {
 }
 // Nach abgeschlossenen DOM-Änderungen den vollständigen Zustand sichern.
 const persistenceObserver = new MutationObserver(saveGame);
-document.getElementById('bot-select').addEventListener('change', saveGame);
+document.getElementById('bot-select').addEventListener('change', () => {
+    const mode = document.querySelector('input[name="game-mode"]:checked')?.value;
+    // Eine pausierte Bot-Partie ohne Neustart an einen Menschen übergeben.
+    if (bothBots && botsPaused && !finished && !testMode && mode !== 'both') {
+        window.clearTimeout(botTimer);
+        botTimer = null;
+        window.clearTimeout(autoRollTimer);
+        autoRollTimer = null;
+        bothBots = false;
+        botsPaused = false;
+        botEnabled = mode === 'bot';
+        // Verdopplung bleibt bis zur nächsten Partie unverändert.
+        selected = null;
+        render();
+        if (opening) {
+            setMessage(status, 'Bitte würfeln.');
+        } else if (isBotTurn()) {
+            scheduleBot();
+        } else {
+            setMessage(status, name(player) + (remaining.length ? ' – verbleibende Augen: ' + remaining.join(', ') : ' ist am Zug – bitte würfeln.'));
+        }
+    }
+    saveGame();
+});
 window.addEventListener('pagehide', saveGame);
 const boardSizeObserver = new ResizeObserver(syncActiveStoneSize);
 boardSizeObserver.observe(document.getElementById('board'));
