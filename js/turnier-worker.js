@@ -1,5 +1,5 @@
 self.window = self;
-importScripts('engine.js?v=0.9.0-dev.23');
+importScripts('engine.js?v=0.9.0-dev.24');
 const initial={
     24:2,13:5,8:3,6:5,1:-2,12:-5,17:-3,19:-5
 };
