@@ -48,6 +48,50 @@ soundCheckbox.type = 'checkbox';
 soundCheckbox.checked = soundEnabled;
 soundLabel.append(soundCheckbox, ' Sound');
 document.getElementById('bot-select').after(soundLabel);
+const strengthFrame = document.createElement('div');
+strengthFrame.className = 'bot-strength';
+const strengthTitle = document.createElement('div');
+strengthFrame.append(strengthTitle);
+const strengthControls = [];
+for (const color of ['Black', 'White']) {
+    const key = 'botLevel' + color;
+    const storageKey = 'backgammon:strength:' + location.pathname + ':' + color;
+    let level = Math.max(1, Math.min(7, Number(settings[key]) || botLevel));
+    try {
+        const saved = Number(localStorage.getItem(storageKey));
+        if (Number.isInteger(saved) && saved >= 1 && saved <= 7) level = saved;
+    } catch (_) {}
+    settings[key] = String(level);
+    const label = document.createElement('label');
+    const caption = document.createElement('span');
+    const select = document.createElement('select');
+    for (let n = 1; n <= 7; n++) {
+        const option = document.createElement('option');
+        option.value = String(n);
+        select.append(option);
+    }
+    select.value = String(level);
+    select.addEventListener('change', () => {
+        settings[key] = select.value;
+        try { localStorage.setItem(storageKey, select.value); } catch (_) {}
+    });
+    label.append(caption, select);
+    strengthFrame.append(label);
+    strengthControls.push({color, caption, select});
+}
+soundLabel.after(strengthFrame);
+function renderStrength() {
+    const en = language === 'en';
+    strengthTitle.textContent = en ? 'Bot strength' : 'Spielstärke';
+    const names = en ? ['Beginner','Easy','Medium','Advanced','Strong','Expert','Maximum'] :
+        ['Anfänger','Leicht','Mittel','Fortgeschritten','Stark','Experte','Maximal'];
+    for (const {color, caption, select} of strengthControls) {
+        caption.textContent = color === 'Black' ? (en ? 'Black' : 'Schwarz') : (en ? 'White' : 'Weiß');
+        select.setAttribute('aria-label', strengthTitle.textContent + ' ' + caption.textContent);
+        Array.from(select.options).forEach((option, i) => { option.textContent = (i + 1) + ' – ' + names[i]; });
+    }
+}
+
 function unlockSound() {
     if (!soundEnabled) return;
     try {
@@ -92,6 +136,7 @@ function playSound(kind) {
 }
 
 function renderBotPause() {
+    renderStrength();
     pauseButton.hidden = false;
     pauseButton.disabled = finished || testMode;
     pauseButton.textContent = botsPaused ? (language === 'en' ? 'Resume' : 'Fortsetzen') : (language === 'en' ? 'Pause' : 'Pause');
